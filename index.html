@@ -300,6 +300,7 @@ body{font-family:'Montserrat',sans-serif;font-size:13px;color:var(--tp);backgrou
   <!-- content built by JS -->
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 /* ─── STATE ─── */
 let deal={prop:'',price:'',agent:'',location:'',date:'',format:'Online — PrimeAuctions platform',campaignStart:'',lead:'',mktg:''};
@@ -786,19 +787,59 @@ function saveSetup(){
 }
 document.getElementById('setup-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('setup-overlay'))closeSetup();});
 
-/* ─── PERSIST ─── */
-const STORAGE_KEY='pa_launch_readiness_v1';
-function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({deal,STATE,GNG,tctr,version:1,savedAt:new Date().toISOString()}));}catch(e){}}
-function load(){
+/* ─── PERSIST (Supabase sync — shared across all viewers) ─── */
+const SUPABASE_URL='https://hzbwlqyhklwfxjbcramx.supabase.co';
+const SUPABASE_KEY='sb_publishable_icz3dBfG0TFch8wWRhWBiQ_yuwYKTg1';
+const ROOM_ID='war_room_main';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let lastSavedAt=null;
+
+async function save(){
+  const savedAt=new Date().toISOString();
+  lastSavedAt=savedAt;
   try{
-    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return false;
-    const d=JSON.parse(raw);
+    await sb.from('war_room_state').upsert({
+      id:ROOM_ID,
+      data:{deal,STATE,GNG,tctr,version:1,savedAt},
+      updated_at:savedAt
+    },{onConflict:'id'});
+  }catch(e){console.error('save failed',e);}
+}
+
+async function load(){
+  try{
+    const {data,error}=await sb.from('war_room_state').select('data').eq('id',ROOM_ID).maybeSingle();
+    if(error||!data||!data.data)return false;
+    const d=data.data;
     if(d.deal)Object.assign(deal,d.deal);
     if(d.STATE)Object.assign(STATE,d.STATE);
     if(d.GNG)Object.assign(GNG,d.GNG);
     if(d.tctr)tctr=d.tctr;
+    lastSavedAt=d.savedAt||null;
     return true;
   }catch(e){return false;}
+}
+
+function startPolling(){
+  setInterval(async()=>{
+    const active=document.activeElement;
+    const isTyping=active&&(active.tagName==='INPUT'||active.tagName==='TEXTAREA'||active.tagName==='SELECT');
+    if(isTyping)return;
+    try{
+      const {data,error}=await sb.from('war_room_state').select('data').eq('id',ROOM_ID).maybeSingle();
+      if(error||!data||!data.data)return;
+      const d=data.data;
+      if(d.savedAt&&d.savedAt!==lastSavedAt){
+        lastSavedAt=d.savedAt;
+        if(d.deal)Object.assign(deal,d.deal);
+        if(d.STATE)Object.assign(STATE,d.STATE);
+        if(d.GNG)Object.assign(GNG,d.GNG);
+        if(d.tctr)tctr=d.tctr;
+        PHASES.forEach(p=>{if(p.tasks)initState(p.tasks);});
+        renderAll();
+      }
+    }catch(e){}
+  },8000);
 }
 
 /* ─── EXPORT / IMPORT ─── */
@@ -828,10 +869,13 @@ function importJSON(e){
 }
 
 /* ─── BOOT ─── */
-const loaded=load();
-PHASES.forEach(p=>{if(p.tasks)initState(p.tasks);});
-renderAll();
-if(!loaded)openSetup();
+(async function boot(){
+  const loaded=await load();
+  PHASES.forEach(p=>{if(p.tasks)initState(p.tasks);});
+  renderAll();
+  if(!loaded)openSetup();
+  startPolling();
+})();
 </script>
 </body>
 </html>
