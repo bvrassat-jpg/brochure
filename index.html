@@ -306,6 +306,7 @@ body{font-family:'Montserrat',sans-serif;font-size:13px;color:var(--tp);backgrou
 let deal={prop:'',price:'',agent:'',location:'',date:'',format:'Online — PrimeAuctions platform',campaignStart:'',lead:'',mktg:''};
 let STATE={};
 let GNG={decision:'pending',bidders:'',depositsTotal:'',vendorAligned:'',minBidder:'2',notes:''};
+let CUSTOM_TASKS=[];
 let CHANGE_LOG=[];
 let tctr=0;
 
@@ -379,9 +380,9 @@ PHASES.forEach(p=>{if(p.tasks)initState(p.tasks);});
 
 /* ─── UNDO ─── */
 let snapshots=[];
-function takeSnapshot(label){snapshots.push({label,state:JSON.stringify(STATE),gng:JSON.stringify(GNG)});if(snapshots.length>30)snapshots.shift();updateUndoBtn();}
+function takeSnapshot(label){snapshots.push({label,state:JSON.stringify(STATE),gng:JSON.stringify(GNG),customTasks:JSON.stringify(CUSTOM_TASKS)});if(snapshots.length>30)snapshots.shift();updateUndoBtn();}
 function updateUndoBtn(){const b=document.getElementById('btn-undo');if(!b)return;if(snapshots.length){b.classList.add('active');b.title='Undo: '+(snapshots[snapshots.length-1]?.label||'');}else{b.classList.remove('active');b.title='';}}
-document.getElementById('btn-undo').addEventListener('click',()=>{if(!snapshots.length)return;const s=snapshots.pop();STATE=JSON.parse(s.state);GNG=JSON.parse(s.gng);updateUndoBtn();renderAll();save();});
+document.getElementById('btn-undo').addEventListener('click',()=>{if(!snapshots.length)return;const s=snapshots.pop();STATE=JSON.parse(s.state);GNG=JSON.parse(s.gng);if(s.customTasks)CUSTOM_TASKS=JSON.parse(s.customTasks);updateUndoBtn();renderAll();save();});
 
 /* ─── DATE UTILS ─── */
 function parseDateStr(s){if(!s)return null;const p=s.split('-');if(p.length<3)return null;return new Date(+p[0],+p[1]-1,+p[2]);}
@@ -644,7 +645,7 @@ function buildTask(t,phId){
     row.className='task-row '+ROW_CLASS[STATE[t.id].status];
     rPill(pill,STATE[t.id].status);upAll();save();
   });
-  if(t._custom){const rm=document.createElement('button');rm.className='rm-t';rm.textContent='remove';rm.addEventListener('click',()=>{takeSnapshot('Deleted: '+t.label);delete STATE[t.id];row.remove();upAll();save();});right.appendChild(rm);}
+  if(t._custom){const rm=document.createElement('button');rm.className='rm-t';rm.textContent='remove';rm.addEventListener('click',()=>{takeSnapshot('Deleted: '+t.label);delete STATE[t.id];CUSTOM_TASKS=CUSTOM_TASKS.filter(c=>c.id!==t.id);row.remove();upAll();save();});right.appendChild(rm);}
   right.appendChild(own);right.appendChild(pill);
   row.appendChild(cb);row.appendChild(main);row.appendChild(right);
   return row;
@@ -660,12 +661,27 @@ function buildAddStrip(bodyEl,phId){
     takeSnapshot('Added: '+label);
     const id='c_'+(++tctr);
     STATE[id]={checked:false,status:'pending',owner:sel.value,notes:'',data:{},docs:[],nextAction:'',nextDate:''};
+    CUSTOM_TASKS.push({id,label,phId,owner:sel.value});
     const t={id,label,owner:sel.value,status:'pending',fields:[],_custom:true};
     bodyEl.insertBefore(buildTask(t,phId),strip);inp.value='';upAll();save();
   });
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')btn.click();});
   strip.appendChild(inp);strip.appendChild(sel);strip.appendChild(btn);
   return strip;
+}
+
+function renderCustomTasks(){
+  CUSTOM_TASKS.forEach(c=>{
+    if(document.getElementById('row-'+c.id))return;
+    const bodyEl=document.getElementById('ph-body-'+c.phId);
+    if(!bodyEl)return;
+    if(!STATE[c.id])STATE[c.id]={checked:false,status:'pending',owner:c.owner,notes:'',data:{},docs:[],nextAction:'',nextDate:''};
+    const s=STATE[c.id];
+    const t={id:c.id,label:c.label,owner:s.owner,status:s.status,fields:[],_custom:true};
+    const strip=bodyEl.querySelector('.add-strip');
+    const row=buildTask(t,c.phId);
+    if(strip)bodyEl.insertBefore(row,strip);else bodyEl.appendChild(row);
+  });
 }
 
 /* ─── PHASE CARD ─── */
@@ -754,6 +770,7 @@ function renderAll(){
   main.appendChild(buildProgSummary());
   main.appendChild(buildFilterBar());
   PHASES.forEach(p=>main.appendChild(buildPhase(p)));
+  renderCustomTasks();
   main.appendChild(buildGNGGate());
   document.getElementById('tb-deal-name').textContent=deal.prop||'Untitled deal';
   applyFilters();
@@ -800,7 +817,7 @@ async function save(){
   try{
     await sb.from('war_room_state').upsert({
       id:ROOM_ID,
-      data:{deal,STATE,GNG,tctr,version:1,savedAt},
+      data:{deal,STATE,GNG,CUSTOM_TASKS,tctr,version:1,savedAt},
       updated_at:savedAt
     },{onConflict:'id'});
   }catch(e){console.error('save failed',e);}
@@ -814,6 +831,7 @@ async function load(){
     if(d.deal)Object.assign(deal,d.deal);
     if(d.STATE)Object.assign(STATE,d.STATE);
     if(d.GNG)Object.assign(GNG,d.GNG);
+    if(d.CUSTOM_TASKS)CUSTOM_TASKS=d.CUSTOM_TASKS;
     if(d.tctr)tctr=d.tctr;
     lastSavedAt=d.savedAt||null;
     return true;
@@ -834,6 +852,7 @@ function startPolling(){
         if(d.deal)Object.assign(deal,d.deal);
         if(d.STATE)Object.assign(STATE,d.STATE);
         if(d.GNG)Object.assign(GNG,d.GNG);
+        if(d.CUSTOM_TASKS)CUSTOM_TASKS=d.CUSTOM_TASKS;
         if(d.tctr)tctr=d.tctr;
         PHASES.forEach(p=>{if(p.tasks)initState(p.tasks);});
         renderAll();
@@ -844,7 +863,7 @@ function startPolling(){
 
 /* ─── EXPORT / IMPORT ─── */
 function saveJSON(){
-  const data={deal,STATE,GNG,tctr,version:1,savedAt:new Date().toISOString()};
+  const data={deal,STATE,GNG,CUSTOM_TASKS,tctr,version:1,savedAt:new Date().toISOString()};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   const name=(deal.prop||'deal').replace(/[^a-z0-9]/gi,'_').toLowerCase();
@@ -859,6 +878,7 @@ function importJSON(e){
       if(d.deal)Object.assign(deal,d.deal);
       if(d.STATE)Object.assign(STATE,d.STATE);
       if(d.GNG)Object.assign(GNG,d.GNG);
+      if(d.CUSTOM_TASKS)CUSTOM_TASKS=d.CUSTOM_TASKS;
       if(d.tctr)tctr=d.tctr;
       PHASES.forEach(p=>{if(p.tasks)initState(p.tasks);});
       renderAll();save();
