@@ -873,7 +873,7 @@ function importJSON(e){
   const loaded=await load();
   PHASES.forEach(p=>{if(p.tasks)initState(p.tasks);});
   renderAll();
-  if(!loaded)openSetup();
+  if(loaded){closeSetup();}else{openSetup();}
   startPolling();
 })();
 </script>
