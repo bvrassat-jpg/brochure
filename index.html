@@ -1,1124 +1,837 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Leadership & Influence — Cours 2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>PrimeAuctions — Launch Readiness v22</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0A0A'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%23C9A84C' text-anchor='middle'%3EPA%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap');
+:root{
+  --gold:#C9A84C;--gold-lt:#D9B96C;--black:#0A0A0A;--beige:#F5F2EC;--beige-dark:#E8E4DC;--white:#fff;
+  --tp:#0A0A0A;--ts:#5A5A5A;--tm:#9A9A9A;--border:#E0DDD6;
+  --ontrack-bg:#EAF3DE;--ontrack-bd:#C0DD97;--ontrack-tx:#27500A;
+  --atrisk-bg:#FAEEDA;--atrisk-bd:#FAC775;--atrisk-tx:#633806;
+  --late-bg:#FCEBEB;--late-bd:#F7C1C1;--late-tx:#791F1F;
+  --blocked-bg:#FAECE7;--blocked-bd:#F5C4B3;--blocked-tx:#712B13;
+  --pnd-bg:#FAFAF8;--pnd-bd:#E0DDD6;--pnd-tx:#5A5A5A;
+  --na-bg:#EFEFEF;--na-bd:#DCDCDC;--na-tx:#999;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;font-size:13px;color:var(--tp);background:var(--beige);min-height:100vh}
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* TOPBAR */
+.topbar{background:var(--black);padding:11px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:200}
+.tb-brand{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:#fff;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.tb-brand .div{color:#444;margin:0 8px;font-weight:300}
+.tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tb-deal{font-size:11px;color:var(--gold);font-weight:600;letter-spacing:.04em;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.tb-btn{font-size:10px;padding:4px 11px;border:1px solid;border-radius:5px;cursor:pointer;font-family:'Montserrat',sans-serif;font-weight:600;letter-spacing:.03em;transition:all .2s;white-space:nowrap}
+.btn-gold{border-color:var(--gold);color:var(--gold);background:transparent}
+.btn-gold:hover{background:var(--gold);color:var(--black)}
+.btn-dim{border-color:#333;color:#888;background:transparent}
+.btn-dim:hover{border-color:#888;color:#fff}
+.btn-undo{border-color:#333;color:#555;background:transparent;opacity:.35;pointer-events:none}
+.btn-undo.active{border-color:var(--gold);color:var(--gold);opacity:1;pointer-events:auto}
+.btn-undo.active:hover{background:var(--gold);color:var(--black)}
 
-  :root {
-    --ink: #1a1a1a;
-    --ink-soft: #444;
-    --ink-muted: #777;
-    --rule: #d4d0c8;
-    --bg: #fafaf8;
-    --bg-card: #ffffff;
-    --accent: #2a4a8a;
-    --accent-light: #e8edf7;
-    --radius: 4px;
-  }
+/* SETUP OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay.hidden{display:none}
+.setup-box{background:var(--white);border-radius:14px;padding:26px 24px 22px;max-width:520px;width:100%;max-height:92vh;overflow-y:auto}
+.setup-box h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin-bottom:3px}
+.setup-sub{font-size:11px;color:var(--tm);margin-bottom:20px}
+.ss{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tm);margin:16px 0 8px;border-bottom:1px solid var(--border);padding-bottom:4px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sf{display:flex;flex-direction:column;gap:3px}
+.sf.full{grid-column:1/-1}
+.sf label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--tm);font-weight:600}
+.sf input,.sf select{font-size:12px;padding:6px 9px;border:1px solid var(--border);border-radius:6px;background:var(--beige);color:var(--tp);font-family:'Montserrat',sans-serif;width:100%}
+.sf input:focus,.sf select:focus{outline:none;border-color:var(--gold)}
+.sa{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.btn-primary{font-size:12px;padding:7px 20px;border:none;border-radius:7px;cursor:pointer;background:var(--gold);color:var(--black);font-family:'Montserrat',sans-serif;font-weight:700;letter-spacing:.04em;transition:all .2s}
+.btn-primary:hover{background:#b8923e}
+.btn-sec{font-size:12px;padding:7px 16px;border:1px solid var(--border);border-radius:7px;cursor:pointer;background:transparent;color:var(--ts);font-family:'Montserrat',sans-serif}
 
-  body {
-    font-family: 'Inter', sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    font-size: 17px;
-    line-height: 1.6;
-    min-height: 100vh;
-  }
+/* MAIN */
+.main{max-width:960px;margin:0 auto;padding:18px 16px 64px}
 
-  /* NAV */
-  .nav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: #fff;
-    border-bottom: 1px solid var(--rule);
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    gap: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .nav::-webkit-scrollbar { display: none; }
-  .nav-item {
-    flex-shrink: 0;
-    padding: 14px 16px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--ink-muted);
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: color 0.15s, border-color 0.15s;
-    white-space: nowrap;
-  }
-  .nav-item:hover { color: var(--ink); }
-  .nav-item.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* READINESS METER */
+.readiness-bar{border-radius:var(--r);padding:18px 22px;margin-bottom:14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.rb-weak{background:#1a0a0a;border:1px solid #5c1a1a}
+.rb-building{background:#1a1205;border:1px solid #7a4a00}
+.rb-ready{background:#0a1205;border:1px solid #2a5a10}
+.rb-green{background:#060f05;border:2px solid var(--gold)}
+.rb-label-wrap{display:flex;flex-direction:column;gap:3px}
+.rb-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;opacity:.55;color:#fff}
+.rb-value{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;line-height:1}
+.rb-weak .rb-value{color:#f55}
+.rb-building .rb-value{color:#fa9}
+.rb-ready .rb-value{color:#9dc}
+.rb-green .rb-value{color:var(--gold)}
+.rb-desc{font-size:11px;flex:1;opacity:.7;color:#ddd;line-height:1.5}
+.rb-track{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:3px;min-width:100px}
+.rb-fill{height:5px;border-radius:3px;transition:width .6s ease}
+.rb-weak .rb-fill{background:#f55}
+.rb-building .rb-fill{background:#fa9}
+.rb-ready .rb-fill{background:#9dc}
+.rb-green .rb-fill{background:var(--gold)}
 
-  /* PAGE */
-  .page { max-width: 720px; margin: 0 auto; padding: 48px 24px 80px; }
+/* GO/NO-GO GATE */
+.gng-gate{border-radius:var(--r);padding:20px 22px;margin-bottom:14px}
+.gng-pending{background:var(--white);border:1px dashed var(--border)}
+.gng-go{background:#EAF3DE;border:2px solid #4a9e1a}
+.gng-nogo{background:#FCEBEB;border:2px solid #cc3333}
+.gng-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.gng-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600}
+.gng-pending .gng-title{color:var(--tm)}
+.gng-go .gng-title{color:#1a5a00}
+.gng-nogo .gng-title{color:#7a1a1a}
+.gng-criteria{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:14px}
+.gng-crit{background:rgba(0,0,0,.04);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.gng-go .gng-crit{background:rgba(255,255,255,.5)}
+.gng-nogo .gng-crit{background:rgba(255,255,255,.5)}
+.gng-crit-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.gng-crit-body{display:flex;flex-direction:column;gap:2px}
+.gng-crit-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--tm)}
+.gng-crit-val{font-size:12px;font-weight:600;color:var(--tp)}
+.gng-crit-inp{font-size:12px;padding:4px 7px;border:1px solid var(--border);border-radius:5px;background:var(--white);font-family:'Montserrat',sans-serif;width:100%;margin-top:3px}
+.gng-crit-inp:focus{outline:none;border-color:var(--gold)}
+.gng-decision-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.gng-btn{font-size:11px;font-weight:700;padding:7px 18px;border-radius:7px;cursor:pointer;font-family:'Montserrat',sans-serif;letter-spacing:.04em;transition:all .2s;border:2px solid}
+.gng-btn-go{border-color:#4a9e1a;color:#4a9e1a;background:transparent}
+.gng-btn-go:hover{background:#4a9e1a;color:#fff}
+.gng-btn-nogo{border-color:#cc3333;color:#cc3333;background:transparent}
+.gng-btn-nogo:hover{background:#cc3333;color:#fff}
+.gng-btn-reset{font-size:10px;padding:5px 12px;border-radius:6px;cursor:pointer;font-family:'Montserrat',sans-serif;border:1px solid var(--border);background:transparent;color:var(--tm)}
+.gng-decision-label{font-size:13px;font-weight:700;letter-spacing:.05em}
+.gng-go .gng-decision-label{color:#1a5a00}
+.gng-nogo .gng-decision-label{color:#7a1a1a}
+.gng-notes-wrap{margin-top:12px}
+.gng-notes-wrap label{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--tm);font-weight:600;display:block;margin-bottom:4px}
+.gng-notes-wrap textarea{width:100%;font-size:12px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-family:'Montserrat',sans-serif;resize:vertical;min-height:50px;background:var(--beige)}
+.gng-notes-wrap textarea:focus{outline:none;border-color:var(--gold)}
 
-  /* SECTION */
-  .section { display: none; }
-  .section.active { display: block; }
+/* DEAL HEADER */
+.deal-hdr{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;border-left:4px solid var(--gold)}
+.dh-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.dh-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600}
+.dh-meta{display:flex;gap:14px;flex-wrap:wrap}
+.dh-mi{display:flex;flex-direction:column;gap:1px}
+.dh-mi label{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--tm);font-weight:600}
+.dh-mi span{font-size:13px;font-weight:600}
+.dh-edit{font-size:10px;padding:3px 9px;border:1px solid var(--border);border-radius:5px;background:transparent;cursor:pointer;font-family:'Montserrat',sans-serif;color:var(--tm)}
+.dh-edit:hover{border-color:var(--gold);color:var(--gold)}
 
-  /* HEADER */
-  .section-header {
-    border-bottom: 2px solid var(--ink);
-    padding-bottom: 24px;
-    margin-bottom: 40px;
-  }
-  .eyebrow {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 12px;
-  }
-  .section-header h1 {
-    font-family: 'Lora', serif;
-    font-size: 32px;
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--ink);
-    margin-bottom: 12px;
-  }
-  .section-header h2 {
-    font-family: 'Lora', serif;
-    font-size: 26px;
-    font-weight: 600;
-    line-height: 1.25;
-    color: var(--ink);
-    margin-bottom: 10px;
-  }
-  .section-header .sub {
-    font-size: 15px;
-    color: var(--ink-soft);
-    font-style: italic;
-    font-family: 'Lora', serif;
-  }
+/* COUNTDOWN STRIP */
+.countdown-strip{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.cd-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;display:flex;flex-direction:column;gap:2px;flex:1;min-width:120px}
+.cd-num{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;line-height:1;color:var(--tp)}
+.cd-num.urgent{color:#cc3333}
+.cd-num.warning{color:#e07b00}
+.cd-num.ok{color:#2a7a00}
+.cd-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--tm);font-weight:600}
+.cd-sub{font-size:10px;color:var(--ts)}
 
-  /* THESIS */
-  .thesis {
-    background: var(--accent-light);
-    border-left: 3px solid var(--accent);
-    padding: 18px 22px;
-    margin-bottom: 32px;
-    border-radius: 0 var(--radius) var(--radius) 0;
-    font-family: 'Lora', serif;
-    font-size: 18px;
-    font-style: italic;
-    color: var(--ink);
-    line-height: 1.5;
-  }
+/* PHASE CARD */
+.phase-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.phase-hdr{padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;transition:background .15s}
+.phase-hdr:hover{background:#fafaf8}
+.ph-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.ph-title{font-size:12px;font-weight:700;letter-spacing:.03em;flex:1}
+.ph-stats{display:flex;align-items:center;gap:8px}
+.ph-prog{font-size:10px;color:var(--tm);font-weight:600;white-space:nowrap}
+.ph-prog.all-done{color:var(--ontrack-tx)}
+.ph-chev{font-size:10px;color:var(--tm);transition:transform .2s}
+.ph-chev.open{transform:rotate(180deg)}
+.phase-body{border-top:1px solid var(--border);display:none}
+.phase-body.open{display:block}
 
-  /* INFO BOX */
-  .info-box {
-    background: var(--bg-card);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    padding: 20px 24px;
-    margin-bottom: 24px;
-  }
-  .info-box h3 {
-    font-family: 'Lora', serif;
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 10px;
-  }
-  .info-box p {
-    font-size: 15px;
-    color: var(--ink-soft);
-    line-height: 1.65;
-    margin-bottom: 8px;
-  }
-  .info-box p:last-child { margin-bottom: 0; }
+/* TASK ROW */
+.task-row{padding:10px 14px;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--border);transition:background .1s}
+.task-row:last-child{border-bottom:none}
+.task-row:hover{background:#fdfcfa}
+.task-row.tr-ontrack{border-left:3px solid var(--ontrack-bd)}
+.task-row.tr-atrisk{border-left:3px solid var(--atrisk-bd);background:var(--atrisk-bg)}
+.task-row.tr-late{border-left:3px solid var(--late-bd);background:var(--late-bg)}
+.task-row.tr-blocked{border-left:3px solid var(--blocked-bd);background:var(--blocked-bg)}
+.task-row.tr-pending{border-left:3px solid transparent}
+.task-row.tr-na{border-left:3px solid var(--na-bd);opacity:.55}
+.tcb{width:15px;height:15px;cursor:pointer;accent-color:var(--gold);flex-shrink:0;margin-top:2px}
+.t-main{flex:1;min-width:0}
+.t-lbl{font-size:12px;font-weight:500;line-height:1.4;display:block}
+.t-lbl.done{text-decoration:line-through;color:var(--tm)}
+.t-fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tf{display:flex;flex-direction:column;gap:2px}
+.tf label{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--tm);font-weight:600}
+.tf input{font-size:11px;padding:4px 7px;border:1px solid var(--border);border-radius:5px;background:var(--beige);font-family:'Montserrat',sans-serif;width:110px}
+.tf input.w{width:240px}
+.tf input:focus{outline:none;border-color:var(--gold)}
+.next-action-wrap{display:none;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.task-row:hover .next-action-wrap{display:flex}
+.next-action-wrap.pinned{display:flex}
+.na-lbl{font-size:10px;color:var(--tm);font-weight:600}
+.na-inp{font-size:11px;padding:3px 7px;border:1px solid var(--border);border-radius:5px;background:var(--beige);font-family:'Montserrat',sans-serif;width:180px}
+.na-inp:focus{outline:none;border-color:var(--gold)}
+.na-date{font-size:11px;padding:3px 7px;border:1px solid var(--border);border-radius:5px;background:var(--beige);font-family:'Montserrat',sans-serif}
+.na-date:focus{outline:none;border-color:var(--gold)}
+.na-cd{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px}
+.na-late{background:var(--late-bg);color:var(--late-tx);border:1px solid var(--late-bd)}
+.na-soon{background:var(--atrisk-bg);color:var(--atrisk-tx);border:1px solid var(--atrisk-bd)}
+.na-ok{background:var(--ontrack-bg);color:var(--ontrack-tx);border:1px solid var(--ontrack-bd)}
+.docs-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center}
+.doc-chip{font-size:10px;padding:2px 8px 2px 9px;border:1px solid var(--border);border-radius:20px;background:var(--beige-dark);color:var(--ts);text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:border-color .15s}
+.doc-chip:hover{border-color:var(--gold);color:var(--gold)}
+.doc-rm{font-size:10px;background:none;border:none;cursor:pointer;color:var(--tm);padding:0;line-height:1}
+.doc-rm:hover{color:#cc3333}
+.doc-form{display:none;gap:5px;align-items:center;margin-top:5px;flex-wrap:wrap}
+.dn,.du{font-size:11px;padding:3px 7px;border:1px solid var(--border);border-radius:5px;background:var(--beige);font-family:'Montserrat',sans-serif}
+.dn{width:120px}.du{width:220px}
+.tgl{font-size:10px;background:none;border:none;cursor:pointer;color:var(--tm);padding:2px 0;font-family:'Montserrat',sans-serif;text-decoration:underline}
+.tgl:hover{color:var(--gold)}
+.note-ta{width:100%;font-size:11px;padding:6px 8px;border:1px solid var(--border);border-radius:5px;background:var(--beige);font-family:'Montserrat',sans-serif;resize:vertical;min-height:40px;margin-top:4px}
+.note-ta:focus{outline:none;border-color:var(--gold)}
+.xbtn{font-size:10px;padding:3px 9px;border:1px solid var(--border);border-radius:5px;cursor:pointer;background:var(--beige);font-family:'Montserrat',sans-serif;transition:all .15s}
+.xbtn:hover{background:var(--gold);border-color:var(--gold);color:var(--black)}
+.t-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.own-sel{font-size:10px;padding:3px 6px;border:1px solid var(--border);border-radius:5px;background:var(--beige);font-family:'Montserrat',sans-serif;font-weight:600;cursor:pointer}
+.own-sel:focus{outline:none;border-color:var(--gold)}
+.spill{font-size:9px;font-weight:700;padding:3px 7px;border-radius:4px;cursor:pointer;white-space:nowrap;border:1px solid;transition:opacity .15s;user-select:none}
+.spill:hover{opacity:.7}
+.sp-ontrack{background:var(--ontrack-bg);color:var(--ontrack-tx);border-color:var(--ontrack-bd)}
+.sp-atrisk{background:var(--atrisk-bg);color:var(--atrisk-tx);border-color:var(--atrisk-bd)}
+.sp-late{background:var(--late-bg);color:var(--late-tx);border-color:var(--late-bd)}
+.sp-blocked{background:var(--blocked-bg);color:var(--blocked-tx);border-color:var(--blocked-bd)}
+.sp-pending{background:var(--pnd-bg);color:var(--pnd-tx);border-color:var(--pnd-bd)}
+.sp-na{background:var(--na-bg);color:var(--na-tx);border-color:var(--na-bd)}
+.rm-t{font-size:9px;padding:2px 6px;border:1px solid var(--border);border-radius:4px;cursor:pointer;background:transparent;color:var(--tm);font-family:'Montserrat',sans-serif}
+.rm-t:hover{border-color:#cc3333;color:#cc3333;background:var(--late-bg)}
 
-  /* DEBATE BOX */
-  .debate-box {
-    background: var(--bg-card);
-    border: 2px solid var(--ink);
-    border-radius: var(--radius);
-    padding: 20px 24px;
-    margin-bottom: 24px;
-  }
-  .debate-label {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 10px;
-  }
-  .debate-question {
-    font-family: 'Lora', serif;
-    font-size: 19px;
-    color: var(--ink);
-    line-height: 1.4;
-  }
+/* ADD STRIP */
+.add-strip{padding:8px 14px;display:flex;gap:6px;align-items:center;border-top:1px solid var(--border);background:#fcfcfa;flex-wrap:wrap}
+.add-strip input{font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:5px;background:var(--white);font-family:'Montserrat',sans-serif;flex:1;min-width:160px}
+.add-strip input:focus{outline:none;border-color:var(--gold)}
+.add-strip select{font-size:11px;padding:4px 6px;border:1px solid var(--border);border-radius:5px;background:var(--beige);font-family:'Montserrat',sans-serif}
+.add-strip button{font-size:10px;padding:4px 11px;border:1px solid var(--gold);border-radius:5px;cursor:pointer;background:transparent;color:var(--gold);font-family:'Montserrat',sans-serif;font-weight:700;white-space:nowrap}
+.add-strip button:hover{background:var(--gold);color:var(--black)}
 
-  /* VERSUS */
-  .versus {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 28px;
-  }
-  .versus-card {
-    background: var(--bg-card);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    padding: 20px;
-  }
-  .versus-card.highlight { border-color: var(--accent); background: var(--accent-light); }
-  .versus-name {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 8px;
-  }
-  .versus-title {
-    font-family: 'Lora', serif;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 10px;
-  }
-  .versus-stat {
-    font-size: 13px;
-    color: var(--ink-soft);
-    line-height: 1.5;
-    margin-bottom: 4px;
-  }
+/* FILTER BAR */
+.filter-bar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.fb-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--tm);font-weight:600}
+.fb-btn{font-size:10px;padding:4px 11px;border:1px solid var(--border);border-radius:20px;cursor:pointer;background:var(--white);font-family:'Montserrat',sans-serif;font-weight:600;color:var(--ts);transition:all .15s}
+.fb-btn:hover,.fb-btn.on{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.08)}
+.fb-sep{width:1px;height:16px;background:var(--border)}
 
-  /* INSTRUCTION BOX */
-  .instruction-box {
-    background: var(--bg-card);
-    border-left: 3px solid var(--ink);
-    padding: 16px 20px;
-    margin-bottom: 20px;
-    border-radius: 0 var(--radius) var(--radius) 0;
-  }
-  .instruction-box .inst-label {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 8px;
-  }
-  .instruction-box p {
-    font-size: 15px;
-    color: var(--ink-soft);
-    line-height: 1.6;
-  }
-  .instruction-box strong { color: var(--ink); font-weight: 600; }
+/* PROGRESS SUMMARY */
+.prog-summary{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.ps-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--tm);font-weight:600;margin-bottom:10px}
+.ps-phases{display:flex;gap:6px;flex-wrap:wrap}
+.ps-phase{display:flex;flex-direction:column;gap:4px;flex:1;min-width:100px}
+.ps-phase-name{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ts);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-track{height:4px;background:var(--beige-dark);border-radius:2px;overflow:hidden}
+.ps-fill{height:4px;border-radius:2px;transition:width .4s ease}
+.ps-pct{font-size:9px;color:var(--tm)}
 
-  /* CAMP */
-  .camps {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-  .camp {
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    background: var(--bg-card);
-  }
-  .camp-label {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 8px;
-  }
-  .camp-thesis {
-    font-family: 'Lora', serif;
-    font-size: 15px;
-    font-style: italic;
-    color: var(--ink);
-    line-height: 1.45;
-  }
-
-  /* PROFILE LIST */
-  .profile-list { margin-bottom: 28px; }
-  .profile-item {
-    display: flex;
-    gap: 16px;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .profile-item:last-child { border-bottom: none; }
-  .profile-score {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--accent);
-    min-width: 60px;
-    padding-top: 2px;
-  }
-  .profile-name {
-    font-family: 'Lora', serif;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 4px;
-  }
-  .profile-short {
-    font-size: 14px;
-    color: var(--ink-soft);
-    line-height: 1.5;
-  }
-
-  /* DIVIDER */
-  hr { border: none; border-top: 1px solid var(--rule); margin: 36px 0; }
-
-  /* SECTION LABEL */
-  .section-label {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 20px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  /* QUESTION */
-  .question { margin-bottom: 32px; }
-  .question-header {
-    display: flex;
-    gap: 14px;
-    align-items: baseline;
-    margin-bottom: 14px;
-  }
-  .q-number { font-size: 12px; font-weight: 600; color: var(--accent); min-width: 20px; }
-  .q-text {
-    font-family: 'Lora', serif;
-    font-size: 17px;
-    color: var(--ink);
-    line-height: 1.45;
-  }
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-left: 34px;
-  }
-  .option {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    padding: 10px 14px;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    background: var(--bg-card);
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-    user-select: none;
-  }
-  .option:hover { border-color: var(--accent); background: var(--accent-light); }
-  .option input[type="radio"] { accent-color: var(--accent); width: 15px; height: 15px; flex-shrink: 0; margin-top: 2px; }
-  .option-text { font-size: 15px; color: var(--ink-soft); line-height: 1.45; flex: 1; }
-  .option-points { font-size: 12px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
-
-  /* SCORE */
-  .score-box {
-    border: 2px solid var(--ink);
-    border-radius: var(--radius);
-    padding: 24px 28px;
-    background: var(--bg-card);
-    margin-bottom: 20px;
-  }
-  .score-box label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 10px;
-  }
-  .score-input-row { display: flex; align-items: center; gap: 16px; }
-  .score-input {
-    width: 80px;
-    font-size: 32px;
-    font-family: 'Lora', serif;
-    font-weight: 600;
-    color: var(--ink);
-    border: none;
-    border-bottom: 2px solid var(--ink);
-    background: transparent;
-    text-align: center;
-    outline: none;
-    padding: 4px 0;
-  }
-  .score-range { font-size: 13px; color: var(--ink-muted); }
-
-  /* BUTTON */
-  .btn {
-    display: block;
-    width: 100%;
-    padding: 14px;
-    background: var(--ink);
-    color: #fff;
-    font-family: 'Inter', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    border: none;
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: background 0.15s;
-    margin-bottom: 24px;
-  }
-  .btn:hover { background: var(--accent); }
-
-  /* RESULT */
-  .result { display: none; border: 2px solid var(--accent); border-radius: var(--radius); overflow: hidden; margin-bottom: 8px; }
-  .result.visible { display: block; }
-  .result-header { background: var(--accent); padding: 18px 24px; }
-  .result-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 4px; }
-  .result-title { font-family: 'Lora', serif; font-size: 22px; font-weight: 600; color: #fff; }
-  .result-body { padding: 20px 24px; background: var(--bg-card); }
-  .result-description { font-size: 15px; color: var(--ink-soft); line-height: 1.65; margin-bottom: 16px; }
-  .result-themes-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 8px; }
-  .themes-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-  .theme-tag { font-size: 13px; background: var(--accent-light); color: var(--accent); border: 1px solid #c0cbde; border-radius: 2px; padding: 3px 10px; font-weight: 500; }
-  .result-ref { font-size: 13px; color: var(--ink-muted); font-style: italic; border-top: 1px solid var(--rule); padding-top: 14px; }
-
-  /* DILEMME */
-  .dilemme {
-    margin-bottom: 24px;
-    padding: 20px 22px;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    background: var(--bg-card);
-  }
-  .dilemme-header { display: flex; gap: 12px; align-items: baseline; margin-bottom: 14px; }
-  .d-number { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); min-width: 24px; }
-  .d-text { font-family: 'Lora', serif; font-size: 16px; color: var(--ink); line-height: 1.45; }
-  .d-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-left: 36px; }
-  .d-option { padding: 10px 13px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--bg); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
-  .d-option:hover { border-color: var(--accent); background: var(--accent-light); }
-  .d-option input[type="radio"] { accent-color: var(--accent); margin-right: 8px; }
-  .d-option-text { font-size: 14px; color: var(--ink-soft); line-height: 1.4; display: inline; }
-  .d-points { font-size: 11px; font-weight: 600; color: var(--ink-muted); display: block; margin-top: 4px; padding-left: 22px; }
-
-  /* CLOSING */
-  .closing-quote {
-    font-family: 'Lora', serif;
-    font-size: 22px;
-    font-style: italic;
-    color: var(--ink);
-    line-height: 1.5;
-    text-align: center;
-    padding: 40px 0 32px;
-    border-top: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-    margin-bottom: 32px;
-  }
-  .closing-question {
-    background: var(--accent-light);
-    border-left: 3px solid var(--accent);
-    padding: 18px 22px;
-    border-radius: 0 var(--radius) var(--radius) 0;
-    font-family: 'Lora', serif;
-    font-size: 19px;
-    font-style: italic;
-    color: var(--ink);
-    line-height: 1.5;
-    margin-bottom: 28px;
-  }
-  .closing-text { font-size: 15px; color: var(--ink-soft); line-height: 1.7; margin-bottom: 16px; }
-
-  /* NAV BUTTONS */
-  .nav-buttons {
-    display: flex;
-    gap: 12px;
-    margin-top: 40px;
-    padding-top: 28px;
-    border-top: 1px solid var(--rule);
-  }
-  .btn-nav {
-    flex: 1;
-    padding: 12px;
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-    border: 1px solid var(--rule);
-    background: var(--bg-card);
-    color: var(--ink-soft);
-  }
-  .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
-  .btn-nav.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .btn-nav.primary:hover { background: var(--accent); border-color: var(--accent); }
-
-  /* PROGRESS */
-  .progress {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 32px;
-  }
-  .progress-step {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--rule);
-    transition: background 0.2s;
-  }
-  .progress-step.done { background: var(--accent); }
-  .progress-step.current { background: var(--ink); }
-  .progress-label { font-size: 12px; color: var(--ink-muted); margin-left: 4px; }
-
-  /* FOOTER */
-  .footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-muted); text-align: center; }
-
-  @media (max-width: 520px) {
-    .versus { grid-template-columns: 1fr; }
-    .camps { grid-template-columns: 1fr; }
-    .d-options { grid-template-columns: 1fr; }
-    .section-header h1 { font-size: 26px; }
-    .options { padding-left: 0; }
-    .thesis { font-size: 16px; }
-  }
+/* PRINT */
+@media print{
+  .topbar,.filter-bar,.add-strip,.tgl,.note-ta,.doc-form,.doc-rm,.rm-t,.btn-undo,.gng-decision-row,.gng-notes-wrap textarea{display:none!important}
+  body{background:#fff}
+  .main{padding:8px}
+  .phase-body{display:block!important}
+  .next-action-wrap{display:none!important}
+  .readiness-bar,.gng-gate,.deal-hdr,.countdown-strip,.prog-summary{break-inside:avoid}
+}
 </style>
 </head>
 <body>
 
-<nav class="nav" id="main-nav">
-  <div class="nav-item active" onclick="goTo(0)">Intro</div>
-  <div class="nav-item" onclick="goTo(1)">Cas 1</div>
-  <div class="nav-item" onclick="goTo(2)">Cas 2</div>
-  <div class="nav-item" onclick="goTo(3)">Le procès</div>
-  <div class="nav-item" onclick="goTo(4)">Questionnaire</div>
-  <div class="nav-item" onclick="goTo(5)">Dilemmes</div>
-  <div class="nav-item" onclick="goTo(6)">Conclusion</div>
-</nav>
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-brand">PrimeAuctions<span class="div">|</span>Launch Readiness</div>
+  <div class="tb-right">
+    <span class="tb-deal" id="tb-deal-name">—</span>
+    <button class="tb-btn btn-undo" id="btn-undo">↩ Undo</button>
+    <button class="tb-btn btn-gold" onclick="openSetup()">Edit deal</button>
+    <button class="tb-btn btn-dim" onclick="window.print()">Print PDF</button>
+    <button class="tb-btn btn-gold" onclick="saveJSON()">Export JSON</button>
+    <button class="tb-btn btn-dim" onclick="document.getElementById('import-inp').click()">Import</button>
+    <input type="file" id="import-inp" accept=".json" style="display:none" onchange="importJSON(event)">
+  </div>
+</div>
 
-<div class="page">
-
-  <!-- ═══════════════════════════════════════════════════ -->
-  <!-- SECTION 0 : INTRO -->
-  <!-- ═══════════════════════════════════════════════════ -->
-  <div class="section active" id="s0">
-    <div class="section-header">
-      <div class="eyebrow">Leadership &amp; Influence · Cours 2 · 2ème année</div>
-      <h1>Influence &amp; Leadership</h1>
-      <div class="sub">Dernier cours de l'année — 2 heures</div>
+<!-- SETUP OVERLAY -->
+<div class="overlay" id="setup-overlay">
+  <div class="setup-box">
+    <h2>Deal Setup</h2>
+    <div class="setup-sub">Configure this auction. Fields can be updated at any time.</div>
+    <div class="ss">Property</div>
+    <div class="sg">
+      <div class="sf full"><label>Property name</label><input id="s-prop" placeholder="e.g. Villa Sainte-Maxime"></div>
+      <div class="sf"><label>Listing price (€)</label><input id="s-price" type="text" placeholder="e.g. 6,400,000"></div>
+      <div class="sf"><label>Listing agent</label><input id="s-agent" placeholder="Name / agency"></div>
+      <div class="sf"><label>Location</label><input id="s-location" placeholder="City / region"></div>
     </div>
-
-    <div class="thesis">
-      « L'influence, c'est le nouveau leadership. Mais est-ce du vrai pouvoir — ou juste de la performance ? »
-    </div>
-
-    <div class="section-label">Le match d'ouverture</div>
-
-    <div class="versus">
-      <div class="versus-card">
-        <div class="versus-name">Profil A</div>
-        <div class="versus-title">HugoDécrypte</div>
-        <div class="versus-stat">4 millions d'abonnés YouTube</div>
-        <div class="versus-stat">Aucun titre, aucun mandat</div>
-        <div class="versus-stat">Influence directe sur une génération</div>
+    <div class="ss">Auction</div>
+    <div class="sg">
+      <div class="sf"><label>Auction date</label><input id="s-date" type="date"></div>
+      <div class="sf"><label>Format</label>
+        <select id="s-format">
+          <option>Online — PrimeAuctions platform</option>
+          <option>On-site</option>
+          <option>Hybrid</option>
+        </select>
       </div>
-      <div class="versus-card highlight">
-        <div class="versus-name">Profil B</div>
-        <div class="versus-title">PDG du CAC 40</div>
-        <div class="versus-stat">20 000 employés sous sa direction</div>
-        <div class="versus-stat">Compte de résultats, CA, actionnaires</div>
-        <div class="versus-stat">Présence sociale quasi nulle</div>
-      </div>
+      <div class="sf"><label>Campaign start date</label><input id="s-campaign-start" type="date"></div>
     </div>
-
-    <div class="debate-box">
-      <div class="debate-label">Question d'ouverture — vote à main levée</div>
-      <div class="debate-question">Qui a le plus d'impact réel sur vos décisions au quotidien ?</div>
+    <div class="ss">Team</div>
+    <div class="sg">
+      <div class="sf"><label>Deal lead</label><input id="s-lead" placeholder="e.g. Bertrand"></div>
+      <div class="sf"><label>Marketing lead</label><input id="s-mktg" placeholder="e.g. Rodolphe"></div>
     </div>
-
-    <div class="info-box">
-      <h3>Ce que ce cours explore</h3>
-      <p>Avoir de l'influence et être un leader, est-ce la même chose ? Hier, nous avons vu comment Satoshi Nakamoto a exercé une influence planétaire en disparaissant. Aujourd'hui : peut-on être un grand leader sans visibilité, et à l'inverse, les influenceurs sont-ils des leaders ?</p>
-      <p>Deux cas, un procès, un questionnaire. À la fin, vous saurez quel type d'influenceur vous seriez — et si ça vous rend leader pour autant.</p>
-    </div>
-
-    <div class="nav-buttons">
-      <button class="btn-nav primary" onclick="goTo(1)">Commencer → Cas 1</button>
+    <div class="sa">
+      <button class="btn-sec" onclick="closeSetup()">Cancel</button>
+      <button class="btn-primary" onclick="saveSetup()">Save</button>
     </div>
   </div>
+</div>
 
-  <!-- ═══════════════════════════════════════════════════ -->
-  <!-- SECTION 1 : CAS 1 — HUGODÉCRYPTE -->
-  <!-- ═══════════════════════════════════════════════════ -->
-  <div class="section" id="s1">
-    <div class="progress" id="prog1"></div>
-    <div class="section-header">
-      <div class="eyebrow">Cas 1 · Influence sans titre</div>
-      <h2>HugoDécrypte</h2>
-      <div class="sub">Influencer ou leader ?</div>
-    </div>
-
-    <div class="info-box">
-      <h3>Qui est-il ?</h3>
-      <p>Hugo Travers, alias HugoDécrypte, a commencé à 17 ans avec une caméra et un sujet : rendre l'actualité accessible aux jeunes. Aujourd'hui : 4M d'abonnés YouTube, 3M sur Instagram, une émission quotidienne, une présence dans les débats politiques majeurs.</p>
-      <p>Il n'a pas de diplôme de journaliste. Pas de rédaction sous ses ordres. Pas de budget éditorial de groupe de presse. Juste une ligne éditoriale, une constance, et une confiance accumulée semaine après semaine.</p>
-    </div>
-
-    <div class="info-box">
-      <h3>Ce qu'il fait que peu de dirigeants savent faire</h3>
-      <p><strong>Clarté</strong> — il explique des sujets complexes en moins de 3 minutes sans les trahir.</p>
-      <p><strong>Consistance</strong> — une vidéo par jour depuis des années. Pas d'excuse, pas de pause.</p>
-      <p><strong>Accessibilité</strong> — il répond aux commentaires, il admet ses erreurs publiquement.</p>
-      <p><strong>Prise de risque éditorial</strong> — il couvre des sujets que les grandes chaînes ignorent ou traitent trop tard.</p>
-    </div>
-
-    <div class="info-box">
-      <h3>Ce qu'il ne fait pas</h3>
-      <p>Il n'a personne sous sa responsabilité directe au sens traditionnel. Pas de compte de résultats à tenir. Pas de cap de long terme à assumer devant un conseil d'administration. Ses "abonnés" peuvent partir en un clic — sans préavis, sans coût.</p>
-    </div>
-
-    <div class="debate-box">
-      <div class="debate-label">Question de débat — 5 minutes</div>
-      <div class="debate-question">Est-ce qu'HugoDécrypte est un leader ? Ou simplement très influent ?</div>
-    </div>
-
-    <div class="nav-buttons">
-      <button class="btn-nav" onclick="goTo(0)">← Intro</button>
-      <button class="btn-nav primary" onclick="goTo(2)">Cas 2 →</button>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════ -->
-  <!-- SECTION 2 : CAS 2 — XAVIER NIEL -->
-  <!-- ═══════════════════════════════════════════════════ -->
-  <div class="section" id="s2">
-    <div class="progress" id="prog2"></div>
-    <div class="section-header">
-      <div class="eyebrow">Cas 2 · Leadership sans réseau social</div>
-      <h2>Xavier Niel</h2>
-      <div class="sub">Leader sans présence en ligne</div>
-    </div>
-
-    <div class="info-box">
-      <h3>Qui est-il ?</h3>
-      <p>Xavier Niel a fondé Free et révolutionné le marché des télécoms français. Il a co-fondé Station F, le plus grand campus de startups au monde. Il a lancé l'École 42, qui forme des développeurs sans sélection sur diplôme ni frais de scolarité. Il a investi dans plus de 200 entreprises tech.</p>
-      <p>Son impact sur une génération entière d'entrepreneurs français est difficile à mesurer — mais réel et durable.</p>
-    </div>
-
-    <div class="info-box">
-      <h3>Sa présence sur les réseaux sociaux</h3>
-      <p>Quasi nulle. Pas de contenu régulier, pas de persona soignée, pas de storytelling personnel. Il s'exprime rarement, et quand il le fait, c'est en entretien ou en tribune — jamais dans un format "influenceur".</p>
-      <p>Son influence passe par les structures qu'il crée, les décisions qu'il prend, et les gens qu'il forme. <strong>L'acte avant la parole.</strong></p>
-    </div>
-
-    <div class="info-box">
-      <h3>Le lien avec hier</h3>
-      <p>Comme Satoshi Nakamoto, Niel exerce une influence qui ne dépend pas de sa visibilité personnelle. Il a disparu derrière son œuvre. Le Bitcoin existe sans Satoshi. Station F existe sans que Niel ne poste tous les matins.</p>
-      <p>Question : est-ce que ce modèle est encore viable dans un monde où l'algorithme récompense la présence ?</p>
-    </div>
-
-    <div class="debate-box">
-      <div class="debate-label">Question de débat — 5 minutes</div>
-      <div class="debate-question">Peut-on être un grand leader aujourd'hui sans maîtriser les réseaux sociaux ?</div>
-    </div>
-
-    <div class="nav-buttons">
-      <button class="btn-nav" onclick="goTo(1)">← Cas 1</button>
-      <button class="btn-nav primary" onclick="goTo(3)">Le procès →</button>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════ -->
-  <!-- SECTION 3 : LE PROCÈS -->
-  <!-- ═══════════════════════════════════════════════════ -->
-  <div class="section" id="s3">
-    <div class="progress" id="prog3"></div>
-    <div class="section-header">
-      <div class="eyebrow">Débat · 20 minutes</div>
-      <h2>Le procès</h2>
-      <div class="sub">Influence vs Leadership — deux camps, un verdict</div>
-    </div>
-
-    <div class="instruction-box">
-      <div class="inst-label">Instructions</div>
-      <p>La classe est divisée en deux camps. <strong>5 minutes</strong> pour préparer vos arguments en groupe. <strong>2 minutes</strong> pour plaider en plénière. L'enseignant arbitre.</p>
-    </div>
-
-    <div class="camps">
-      <div class="camp">
-        <div class="camp-label">Camp A</div>
-        <div class="camp-thesis">« L'influence EST le leadership du 21ème siècle. Celui qui capte l'attention dirige. »</div>
-      </div>
-      <div class="camp">
-        <div class="camp-label">Camp B</div>
-        <div class="camp-thesis">« L'influence sans responsabilité n'est pas du leadership. C'est du divertissement. »</div>
-      </div>
-    </div>
-
-    <div class="info-box">
-      <h3>Arguments à explorer — Camp A</h3>
-      <p>Un influenceur change les comportements d'achat, les opinions politiques, les modes de vie de millions de personnes. C'est du leadership à une échelle qu'aucun CEO de l'histoire n'a jamais atteinte aussi vite.</p>
-      <p>La légitimité vient de l'audience, pas du titre. Les gens choisissent de suivre — c'est la forme de leadership la plus pure.</p>
-    </div>
-
-    <div class="info-box">
-      <h3>Arguments à explorer — Camp B</h3>
-      <p>Un influenceur ne prend aucun risque réel. Pas d'emplois à protéger, pas de faillite à assumer, pas de conséquences à long terme. La responsabilité est le cœur du leadership — sans elle, c'est de la performance.</p>
-      <p>L'audience peut disparaître en une semaine. Un leader construit quelque chose qui dure au-delà de lui-même.</p>
-    </div>
-
-    <div class="debate-box">
-      <div class="debate-label">Question finale</div>
-      <div class="debate-question">Elon Musk — influenceur ou leader ? Les deux ? Ni l'un ni l'autre ?</div>
-    </div>
-
-    <div class="nav-buttons">
-      <button class="btn-nav" onclick="goTo(2)">← Cas 2</button>
-      <button class="btn-nav primary" onclick="goTo(4)">Questionnaire →</button>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════ -->
-  <!-- SECTION 4 : QUESTIONNAIRE -->
-  <!-- ═══════════════════════════════════════════════════ -->
-  <div class="section" id="s4">
-    <div class="progress" id="prog4"></div>
-    <div class="section-header">
-      <div class="eyebrow">Questionnaire individuel · 10 minutes</div>
-      <h2>Quel influenceur seriez-vous ?</h2>
-      <div class="sub">Répondez instinctivement — il n'y a pas de bonne réponse</div>
-    </div>
-
-    <div class="instruction-box">
-      <div class="inst-label">Mode d'emploi</div>
-      <p>Choisissez la réponse qui vous ressemble le plus. Notez les points indiqués. <strong>Additionnez votre total</strong> à la fin et entrez-le pour découvrir votre profil.</p>
-    </div>
-
-    <div class="section-label" style="margin-top:28px;">10 questions</div>
-
-    <div class="question">
-      <div class="question-header">
-        <span class="q-number">1.</span>
-        <span class="q-text">On vous demande de prendre la parole sur un sujet qui vous passionne. Votre premier réflexe est de…</span>
-      </div>
-      <div class="options">
-        <label class="option"><input type="radio" name="q1" value="1"> <span class="option-text">Structurer un argumentaire clair, chiffres et sources à l'appui</span> <span class="option-points">1 pt</span></label>
-        <label class="option"><input type="radio" name="q1" value="2"> <span class="option-text">Raconter une histoire personnelle pour illustrer votre point</span> <span class="option-points">2 pts</span></label>
-        <label class="option"><input type="radio" name="q1" value="3"> <span class="option-text">Prendre une position tranchée qui va faire réagir</span> <span class="option-points">3 pts</span></label>
-        <label class="option"><input type="radio" name="q1" value="4"> <span class="option-text">Laisser vos actes parler — vous préférez montrer que dire</span> <span class="option-points">4 pts</span></label>
-      </div>
-    </div>
-
-    <div class="question">
-      <div class="question-header">
-        <span class="q-number">2.</span>
-        <span class="q-text">Vous créez du contenu. Quel format vous attire naturellement ?</span>
-      </div>
-      <div class="options">
-        <label class="option"><input type="radio" name="q2" value="1"> <span class="option-text">Une vidéo explicative bien documentée, sous-titrée, sourcée</span> <span class="option-points">1 pt</span></label>
-        <label class="option"><input type="radio" name="q2" value="2"> <span class="option-text">Un post intime sur ce que vous vivez en ce moment</span> <span class="option-points">2 pts</span></label>
-        <label class="option"><input type="radio" name="q2" value="3"> <span class="option-text">Un thread provocateur qui challenge les idées reçues</span> <span class="option-points">3 pts</span></label>
-        <label class="option"><input type="radio" name="q2" value="4"> <span class="option-text">Rien — vous préférez construire quelque chose de concret</span> <span class="option-points">4 pts</span></label>
-      </div>
-    </div>
-
-    <div class="question">
-      <div class="question-header">
-        <span class="q-number">3.</span>
-        <span class="q-text">Quelqu'un vous critique publiquement en ligne. Vous…</span>
-      </div>
-      <div class="options">
-        <label class="option"><input type="radio" name="q3" value="1"> <span class="option-text">Répondez avec des faits et des sources</span> <span class="option-points">1 pt</span></label>
-        <label class="option"><input type="radio" name="q3" value="2"> <span class="option-text">Reconnaissez ce qui est juste dans la critique, avec transparence</span> <span class="option-points">2 pts</span></label>
-        <label class="option"><input type="radio" name="q3" value="3"> <span class="option-text">Contre-attaquez — la controverse vous donne de la visibilité</span> <span class="option-points">3 pts</span></label>
-        <label class="option"><input type="radio" name="q3" value="4"> <span class="option-text">N'y répondez pas — votre travail répond à votre place</span> <span class="option-points">4 pts</span></label>
-      </div>
-    </div>
-
-    <div class="question">
-      <div class="question-header">
-        <span class="q-number">4.</span>
-        <span class="q-text">Quelle métrique vous importe le plus pour mesurer votre impact ?</span>
-      </div>
-      <div class="options">
-        <label class="option"><input type="radio" name="q4" value="1"> <span class="option-text">Le nombre de personnes qui ont compris quelque chose grâce à vous</span> <span class="option-points">1 pt</span></label>
-        <label class="option"><input type="radio" name="q4" value="2"> <span class="option-text">Les messages de personnes qui se sont reconnues dans votre vécu</span> <span class="option-points">2 pts</span></label>
-        <label class="option"><input type="radio" name="q4" value="3"> <span class="option-text">Le reach — le plus de monde possible exposé à votre message</span> <span class="option-points">3 pts</span></label>
-        <label class="option"><input type="radio" name="q4" value="4"> <span class="option-text">Les résultats concrets produits dans le monde réel</span> <span class="option-points">4 pts</span></label>
-      </div>
-    </div>
-
-    <div class="question">
-      <div class="question-header">
-        <span class="q-number">5.</span>
-        <span class="q-text">Vous avez une conviction forte sur un sujet controversé. Vous…</span>
-      </div>
-      <div class="options">
-        <label class="option"><input type="radio" name="q5" value="1"> <span class="option-text">Présentez les deux côtés avant de donner votre avis nuancé</span> <span class="option-points">1 pt</span></label>
-        <label class="option"><input type="radio" name="q5" value="2"> <span class="option-text">Partagez comment ce sujet vous a personnellement affecté</span> <span class="option-points">2 pts</span></label>
-        <label class="option"><input type="radio" name="q5" value="3"> <span class="option-text">Défendez votre position sans vous excuser — quitte à perdre des abonnés</span> <span class="option-points">3 pts</span></label>
-        <label class="option"><input type="radio" name="q5" value="4"> <span class="option-text">Agissez en cohérence avec cette conviction plutôt que d'en parler</span> <span class="option-points">4 pts</span></label>
-      </div>
-    </div>
-
-    <div class="question">
-      <div class="question-header">
-        <span class="q-number">6.</span>
-        <span class="q-text">Quel type de communauté souhaitez-vous fédérer autour de vous ?</span>
-      </div>
-      <div class="options">
-        <label class="option"><input type="radio" name="q6" value="1"> <span class="option-text">Des gens curieux qui veulent comprendre le monde</span> <span class="option-points">1 pt</span></label>
-        <label class="option"><input type="radio" name="q6" value="2"> <span class="option-text">Des gens qui partagent un même parcours ou mode de vie</span> <span class="option-points">2 pts</span></label>
-        <label class="option"><input type="radio" name="q6" value="3"> <span class="option-text">Des gens qui veulent changer quelque chose — agités, engagés</span> <span class="option-points">3 pts</span></label>
-        <label class="option"><input type="radio" name="q6" value="4"> <span class="option-text">Pas vraiment une communauté — vous préférez les collaborateurs</span> <span class="option-points">4 pts</span></label>
-      </div>
-    </div>
-
-    <div class="question">
-      <div class="question-header">
-        <span class="q-number">7.</span>
-        <span class="q-text">Une marque vous propose un partenariat rémunérateur mais pas totalement aligné avec vos valeurs. Vous…</span>
-      </div>
-      <div class="options">
-        <label class="option"><input type="radio" name="q7" value="1"> <span class="option-text">Refusez — votre crédibilité vaut plus</span> <span class="option-points">1 pt</span></label>
-        <label class="option"><input type="radio" name="q7" value="2"> <span class="option-text">Acceptez en étant totalement transparent sur le partenariat</span> <span class="option-points">2 pts</span></label>
-        <label class="option"><input type="radio" name="q7" value="3"> <span class="option-text">Négociez pour garder le contrôle éditorial total</span> <span class="option-points">3 pts</span></label>
-        <label class="option"><input type="radio" name="q7" value="4"> <span class="option-text">La question ne se pose pas — vous n'êtes pas dans ce modèle</span> <span class="option-points">4 pts</span></label>
-      </div>
-    </div>
-
-    <div class="question">
-      <div class="question-header">
-        <span class="q-number">8.</span>
-        <span class="q-text">Votre influence grandit. Qu'est-ce qui vous motive le plus à continuer ?</span>
-      </div>
-      <div class="options">
-        <label class="option"><input type="radio" name="q8" value="1"> <span class="option-text">La satisfaction d'avoir rendu un sujet accessible à tous</span> <span class="option-points">1 pt</span></label>
-        <label class="option"><input type="radio" name="q8" value="2"> <span class="option-text">Le sentiment de ne plus être seul dans ce que vous vivez</span> <span class="option-points">2 pts</span></label>
-        <label class="option"><input type="radio" name="q8" value="3"> <span class="option-text">Le pouvoir de faire bouger les lignes à grande échelle</span> <span class="option-points">3 pts</span></label>
-        <label class="option"><input type="radio" name="q8" value="4"> <span class="option-text">Les ressources que ça vous donne pour construire plus grand</span> <span class="option-points">4 pts</span></label>
-      </div>
-    </div>
-
-    <div class="question">
-      <div class="question-header">
-        <span class="q-number">9.</span>
-        <span class="q-text">Quel rapport avez-vous à votre vie privée sur les réseaux ?</span>
-      </div>
-      <div class="options">
-        <label class="option"><input type="radio" name="q9" value="1"> <span class="option-text">Strictement séparée — vous partagez des idées, pas votre intimité</span> <span class="option-points">1 pt</span></label>
-        <label class="option"><input type="radio" name="q9" value="2"> <span class="option-text">C'est votre matière première — votre authenticité vient de là</span> <span class="option-points">2 pts</span></label>
-        <label class="option"><input type="radio" name="q9" value="3"> <span class="option-text">Vous dosez stratégiquement ce que vous montrez</span> <span class="option-points">3 pts</span></label>
-        <label class="option"><input type="radio" name="q9" value="4"> <span class="option-text">Vous n'avez pas vraiment de présence personnelle en ligne</span> <span class="option-points">4 pts</span></label>
-      </div>
-    </div>
-
-    <div class="question">
-      <div class="question-header">
-        <span class="q-number">10.</span>
-        <span class="q-text">Dans 10 ans, vous voulez qu'on dise de vous…</span>
-      </div>
-      <div class="options">
-        <label class="option"><input type="radio" name="q10" value="1"> <span class="option-text">« Il/elle a aidé des millions de gens à mieux comprendre le monde »</span> <span class="option-points">1 pt</span></label>
-        <label class="option"><input type="radio" name="q10" value="2"> <span class="option-text">« Il/elle a inspiré les gens à vivre plus authentiquement »</span> <span class="option-points">2 pts</span></label>
-        <label class="option"><input type="radio" name="q10" value="3"> <span class="option-text">« Il/elle a changé les règles du jeu dans son secteur »</span> <span class="option-points">3 pts</span></label>
-        <label class="option"><input type="radio" name="q10" value="4"> <span class="option-text">« Il/elle a construit quelque chose qui lui survivra »</span> <span class="option-points">4 pts</span></label>
-      </div>
-    </div>
-
-    <hr>
-
-    <div class="section-label">Calculez votre score</div>
-    <div class="score-box">
-      <label>Votre total (entre 10 et 40 points)</label>
-      <div class="score-input-row">
-        <input type="number" class="score-input" id="score-input" min="10" max="40" placeholder="—">
-        <span class="score-range">10 pts minimum · 40 pts maximum</span>
-      </div>
-    </div>
-    <button class="btn" onclick="showProfile()">Découvrir mon profil →</button>
-
-    <div class="result" id="result-box">
-      <div class="result-header">
-        <div class="result-label">Votre profil d'influence</div>
-        <div class="result-title" id="result-title">—</div>
-      </div>
-      <div class="result-body">
-        <div class="result-description" id="result-desc">—</div>
-        <div id="themes-wrapper">
-          <div class="result-themes-label">Thèmes naturels</div>
-          <div class="themes-list" id="result-themes"></div>
-        </div>
-        <div class="result-ref" id="result-ref">—</div>
-      </div>
-    </div>
-
-    <div class="nav-buttons">
-      <button class="btn-nav" onclick="goTo(3)">← Le procès</button>
-      <button class="btn-nav primary" onclick="goTo(5)">Dilemmes →</button>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════ -->
-  <!-- SECTION 5 : DILEMMES -->
-  <!-- ═══════════════════════════════════════════════════ -->
-  <div class="section" id="s5">
-    <div class="progress" id="prog5"></div>
-    <div class="section-header">
-      <div class="eyebrow">Dilemmes · 5 questions · 15 minutes</div>
-      <h2>Votre rapport au pouvoir visible</h2>
-      <div class="sub">Deux choix, pas de nuance — choisissez et assumez</div>
-    </div>
-
-    <div class="instruction-box">
-      <div class="inst-label">Mode d'emploi</div>
-      <p>Pour chaque situation, <strong>un seul choix</strong>. Notez les points. Additionnez à la fin. Vous comparerez vos scores avec la classe.</p>
-    </div>
-
-    <div class="dilemme">
-      <div class="dilemme-header"><span class="d-number">D1</span><span class="d-text">Tu es manager. Devenir influenceur dans ton secteur prendrait 5h par semaine sur ton temps de travail. Tu le fais ?</span></div>
-      <div class="d-options">
-        <label class="d-option"><input type="radio" name="d1" value="1"><span class="d-option-text">Oui — la visibilité crée de la valeur pour l'entreprise aussi</span><span class="d-points">1 pt</span></label>
-        <label class="d-option"><input type="radio" name="d1" value="2"><span class="d-option-text">Non — mon rôle c'est de délivrer des résultats, pas du contenu</span><span class="d-points">2 pts</span></label>
-      </div>
-    </div>
-
-    <div class="dilemme">
-      <div class="dilemme-header"><span class="d-number">D2</span><span class="d-text">Ton patron poste sur sa vie perso avec 50k followers. Ça change quoi pour toi ?</span></div>
-      <div class="d-options">
-        <label class="d-option"><input type="radio" name="d2" value="1"><span class="d-option-text">Ça m'inspire — je trouve ça authentique et courageux</span><span class="d-points">1 pt</span></label>
-        <label class="d-option"><input type="radio" name="d2" value="2"><span class="d-option-text">Ça me dérange — je préfère juger sur les actes professionnels</span><span class="d-points">2 pts</span></label>
-      </div>
-    </div>
-
-    <div class="dilemme">
-      <div class="dilemme-header"><span class="d-number">D3</span><span class="d-text">Tu dois choisir un mentor. Lequel ?</span></div>
-      <div class="d-options">
-        <label class="d-option"><input type="radio" name="d3" value="1"><span class="d-option-text">Un influenceur très aligné avec tes valeurs, 500k abonnés</span><span class="d-points">1 pt</span></label>
-        <label class="d-option"><input type="radio" name="d3" value="2"><span class="d-option-text">Un dirigeant compétent, discret, zéro présence sur les réseaux</span><span class="d-points">2 pts</span></label>
-      </div>
-    </div>
-
-    <div class="dilemme">
-      <div class="dilemme-header"><span class="d-number">D4</span><span class="d-text">Tu découvres que le "leadership authentique" de ton boss sur LinkedIn est rédigé par une agence. Tu…</span></div>
-      <div class="d-options">
-        <label class="d-option"><input type="radio" name="d4" value="1"><span class="d-option-text">Lui en parles directement — c'est une question de cohérence</span><span class="d-points">1 pt</span></label>
-        <label class="d-option"><input type="radio" name="d4" value="2"><span class="d-option-text">Laisses tomber — tout le monde fait ça, c'est du personal branding</span><span class="d-points">2 pts</span></label>
-      </div>
-    </div>
-
-    <div class="dilemme">
-      <div class="dilemme-header"><span class="d-number">D5</span><span class="d-text">Dans 10 ans, les vrais leaders auront tous un média personnel. Vrai ou faux ?</span></div>
-      <div class="d-options">
-        <label class="d-option"><input type="radio" name="d5" value="1"><span class="d-option-text">Vrai — l'influence directe deviendra incontournable</span><span class="d-points">1 pt</span></label>
-        <label class="d-option"><input type="radio" name="d5" value="2"><span class="d-option-text">Faux — la légitimité par les résultats résistera toujours</span><span class="d-points">2 pts</span></label>
-      </div>
-    </div>
-
-    <hr>
-
-    <div class="section-label">Votre score dilemmes</div>
-    <div class="score-box">
-      <label>Votre total (entre 5 et 10 points)</label>
-      <div class="score-input-row">
-        <input type="number" class="score-input" id="dilemme-input" min="5" max="10" placeholder="—">
-        <span class="score-range">5 pts minimum · 10 pts maximum</span>
-      </div>
-    </div>
-    <button class="btn" onclick="showDilemmeResult()">Voir ma tendance →</button>
-
-    <div class="result" id="dilemme-result-box">
-      <div class="result-header">
-        <div class="result-label">Votre rapport au pouvoir visible</div>
-        <div class="result-title" id="dilemme-result-title">—</div>
-      </div>
-      <div class="result-body">
-        <div class="result-description" id="dilemme-result-desc">—</div>
-        <div class="result-ref" id="dilemme-result-ref">—</div>
-      </div>
-    </div>
-
-    <div class="nav-buttons">
-      <button class="btn-nav" onclick="goTo(4)">← Questionnaire</button>
-      <button class="btn-nav primary" onclick="goTo(6)">Conclusion →</button>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════ -->
-  <!-- SECTION 6 : CONCLUSION -->
-  <!-- ═══════════════════════════════════════════════════ -->
-  <div class="section" id="s6">
-    <div class="progress" id="prog6"></div>
-    <div class="section-header">
-      <div class="eyebrow">Conclusion · Dernière séance de l'année</div>
-      <h2>Ce que vous emportez</h2>
-      <div class="sub">Une idée. Une question. Et la suite vous appartient.</div>
-    </div>
-
-    <div class="closing-quote">
-      « L'influence attire l'attention. Le leadership crée la confiance. Les deux ont de la valeur — mais ils ne font pas la même chose. »
-    </div>
-
-    <div class="closing-text">Vous venez de passer deux jours à explorer comment le pouvoir circule — hier à travers Bitcoin et la gouvernance décentralisée, aujourd'hui à travers l'influence et la visibilité. Les formes changent. La question centrale reste la même.</div>
-
-    <div class="closing-question">
-      Est-ce que vous cherchez à être vu — ou à être suivi ?
-    </div>
-
-    <div class="info-box">
-      <h3>Le bilan en trois lignes</h3>
-      <p>Satoshi avait zéro followers et une influence planétaire. HugoDécrypte a 4 millions d'abonnés et change la façon dont une génération consomme l'information. Xavier Niel a bâti l'un des écosystèmes tech les plus importants de France sans jamais poster.</p>
-      <p>Il n'y a pas un seul modèle. Il y a le vôtre — celui que vous construisez, à partir de ce que vous êtes vraiment.</p>
-    </div>
-
-    <div class="info-box">
-      <h3>La question à garder pour votre carrière</h3>
-      <p>Quand vous serez face à une décision professionnelle difficile — prendre la parole ou rester discret, construire votre image ou livrer vos résultats, être visible ou être efficace — revenez à cette question :</p>
-      <p><strong>Est-ce que j'agis pour être perçu comme un leader, ou pour réellement en être un ?</strong></p>
-    </div>
-
-    <div class="nav-buttons">
-      <button class="btn-nav" onclick="goTo(5)">← Dilemmes</button>
-      <button class="btn-nav primary" onclick="goTo(0)">↺ Recommencer depuis le début</button>
-    </div>
-
-    <div class="footer">Leadership &amp; Influence · Cours 2025–2026</div>
-  </div>
-
-</div><!-- /page -->
+<div class="main" id="main-content">
+  <!-- content built by JS -->
+</div>
 
 <script>
-  const TOTAL_SECTIONS = 7;
-  let current = 0;
+/* ─── STATE ─── */
+let deal={prop:'',price:'',agent:'',location:'',date:'',format:'Online — PrimeAuctions platform',campaignStart:'',lead:'',mktg:''};
+let STATE={};
+let GNG={decision:'pending',bidders:'',depositsTotal:'',vendorAligned:'',minBidder:'2',notes:''};
+let CHANGE_LOG=[];
+let tctr=0;
 
-  function goTo(idx) {
-    document.querySelectorAll('.section').forEach((s, i) => s.classList.toggle('active', i === idx));
-    document.querySelectorAll('.nav-item').forEach((n, i) => n.classList.toggle('active', i === idx));
-    current = idx;
-    renderProgress();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+const OWNERS=['Bertrand','Laure','Laurence','Rodolphe','Jane','Tony','Barbara','Jorge','—'];
+const OC={Bertrand:'#8B5E00',Laure:'#185FA5',Laurence:'#3B6D11',Rodolphe:'#993C1D',Jane:'#534AB7',Tony:'#0F6E56',Barbara:'#5C1D6D',Jorge:'#1D5C6D','—':'#888'};
+const STATUS_CYCLE=['pending','ontrack','atrisk','late','blocked','na'];
+const STATUS_LABEL={pending:'Pending',ontrack:'On track',atrisk:'At risk',late:'LATE',blocked:'Blocked',na:'N/A'};
+const STATUS_CLASS={pending:'sp-pending',ontrack:'sp-ontrack',atrisk:'sp-atrisk',late:'sp-late',blocked:'sp-blocked',na:'sp-na'};
+const ROW_CLASS={pending:'tr-pending',ontrack:'tr-ontrack',atrisk:'tr-atrisk',late:'tr-late',blocked:'tr-blocked',na:'tr-na'};
+
+/* ─── PHASES DATA ─── */
+const PHASES=[
+  {id:'legal',label:'Legal & Documentation',color:'#C9A84C',tasks:[
+    {id:'l1',label:'Mandate addendum signed by listing agent',owner:'Bertrand',status:'pending',fields:[]},
+    {id:'l2',label:'Property documents collected (titre de propriété, diagnostics, règlement de copropriété)',owner:'Barbara',status:'pending',fields:[
+      {k:'docs_url',l:'Drive folder',t:'text',p:'https://drive.google.com/…',w:true}]},
+    {id:'l3',label:'Purchase deed template prepared (compromis / acte de vente)',owner:'Barbara',status:'pending',fields:[
+      {k:'deed_url',l:'Document link',t:'text',p:'https://drive.google.com/…',w:true}]},
+    {id:'l4',label:'Vendor aligned on auction format & expectations',owner:'Bertrand',status:'pending',fields:[
+      {k:'vendor_notes',l:'Notes',t:'text',p:'Key points confirmed'}]},
+    {id:'l5',label:'Auction date confirmed with all parties',owner:'Bertrand',status:'pending',fields:[]},
+    {id:'l6',label:'Property listed on platform',owner:'Jorge',status:'pending',fields:[
+      {k:'listing_url',l:'Platform listing URL',t:'text',p:'https://app.primextate.com/…',w:true}]},
+    {id:'l7',label:'Auction created on platform',owner:'Jorge',status:'pending',fields:[
+      {k:'auction_url',l:'Auction page URL',t:'text',p:'https://app.primextate.com/…',w:true}]}
+  ]},
+  {id:'content',label:'Content & Assets',color:'#8B5E00',tasks:[
+    {id:'c1',label:'Photo & video shoot completed',owner:'Laure',status:'pending',fields:[
+      {k:'shoot_date',l:'Shoot date',t:'date'},{k:'photos',l:'# photos',t:'number'},{k:'video',l:'Video ready',t:'text',p:'yes/no'}]},
+    {id:'c2',label:'Bilingual brochure finalised (FR / EN)',owner:'Laurence',status:'pending',fields:[
+      {k:'brochure_url',l:'Drive link',t:'text',p:'https://drive.google.com/…',w:true}]},
+    {id:'c3',label:'Auction property messaging finalised (FR / EN)',owner:'Bertrand',status:'pending',fields:[
+      {k:'msg_url',l:'Google Doc link',t:'text',p:'https://docs.google.com/…',w:true}]},
+    {id:'c4',label:'Buyer-facing description live on platform',owner:'Jorge',status:'pending',fields:[
+      {k:'prop_url',l:'Platform URL',t:'text',p:'https://app.primextate.com/…',w:true}]},
+    {id:'c5',label:'Auction folder created on Google Drive',owner:'Bertrand',status:'pending',fields:[
+      {k:'folder_url',l:'Drive link',t:'text',p:'https://drive.google.com/…',w:true}]}
+  ]},
+  {id:'campaign',label:'Campaign & Distribution',color:'#993C1D',tasks:[
+    {id:'d1',label:'Agent outreach list built',owner:'Laurence',status:'pending',fields:[
+      {k:'agents_id',l:'Agents identified',t:'number'},
+      {k:'sheet_url',l:'Sheet link',t:'text',p:'https://docs.google.com/…',w:true}]},
+    {id:'d2',label:'Local broker outreach sent (WhatsApp / email)',owner:'Laure',status:'pending',fields:[
+      {k:'contacted',l:'Contacted',t:'number'},{k:'replied',l:'Replied',t:'number'},{k:'interested',l:'Interested',t:'number'}]},
+    {id:'d3',label:'International broker outreach (Miami/NYC, London, Geneva, CdS)',owner:'Jane',status:'pending',fields:[
+      {k:'intl_contacted',l:'Contacted',t:'number'},{k:'intl_interested',l:'Interested',t:'number'}]},
+    {id:'d4',label:'Agent briefing calls completed',owner:'Rodolphe',status:'pending',fields:[
+      {k:'calls_done',l:'Done',t:'number'},{k:'calls_pending',l:'Pending',t:'number'}]},
+    {id:'d5',label:'Meta ad creatives approved (FR / EN)',owner:'Rodolphe',status:'pending',fields:[
+      {k:'creative_url',l:'Drive folder',t:'text',p:'https://drive.google.com/…',w:true}]},
+    {id:'d6',label:'Meta carousel campaign live',owner:'Rodolphe',status:'pending',fields:[
+      {k:'meta_start',l:'Start date',t:'date'},{k:'meta_budget',l:'Budget (€)',t:'number'},{k:'leads',l:'Leads generated',t:'number'}]},
+    {id:'d7',label:'Email blast to buyer database sent',owner:'Jane',status:'pending',fields:[
+      {k:'email_date',l:'Send date',t:'date'},{k:'list_size',l:'List size',t:'number'},{k:'hot_leads',l:'Hot leads',t:'number'}]},
+    {id:'d8',label:'LinkedIn post published',owner:'Bertrand',status:'pending',fields:[
+      {k:'li_url',l:'Post URL',t:'text',p:'https://linkedin.com/…',w:true},{k:'li_reach',l:'Impressions',t:'number'}]},
+    {id:'d9',label:'Instagram post published',owner:'Rodolphe',status:'pending',fields:[
+      {k:'ig_url',l:'Post URL',t:'text',p:'https://instagram.com/…',w:true},{k:'ig_reach',l:'Reach',t:'number'}]},
+    {id:'d10',label:'Broker portals live (national — via listing agent)',owner:'Laure',status:'pending',fields:[
+      {k:'bp_names',l:'Portals',t:'text',p:'BellesDemeures, SeLoger…',w:true}]},
+    {id:'d11',label:'International luxury portals live (JamesEdition, LuxuryEstate, Baerz…)',owner:'Rodolphe',status:'pending',fields:[
+      {k:'portals',l:'Portals live',t:'number'},{k:'p_views',l:'Total views',t:'number'}]},
+    {id:'d12',label:'PR / press outreach',owner:'Jane',status:'pending',fields:[
+      {k:'placements',l:'Placements secured',t:'number'}]}
+  ]}
+];
+
+/* ─── INIT STATE ─── */
+function initState(tasks){tasks.forEach(t=>{if(!STATE[t.id])STATE[t.id]={checked:false,status:t.status,owner:t.owner,notes:'',data:{},docs:[],nextAction:'',nextDate:''};else{if(STATE[t.id].nextAction===undefined)STATE[t.id].nextAction='';if(STATE[t.id].nextDate===undefined)STATE[t.id].nextDate='';}});}
+PHASES.forEach(p=>{if(p.tasks)initState(p.tasks);});
+
+/* ─── UNDO ─── */
+let snapshots=[];
+function takeSnapshot(label){snapshots.push({label,state:JSON.stringify(STATE),gng:JSON.stringify(GNG)});if(snapshots.length>30)snapshots.shift();updateUndoBtn();}
+function updateUndoBtn(){const b=document.getElementById('btn-undo');if(!b)return;if(snapshots.length){b.classList.add('active');b.title='Undo: '+(snapshots[snapshots.length-1]?.label||'');}else{b.classList.remove('active');b.title='';}}
+document.getElementById('btn-undo').addEventListener('click',()=>{if(!snapshots.length)return;const s=snapshots.pop();STATE=JSON.parse(s.state);GNG=JSON.parse(s.gng);updateUndoBtn();renderAll();save();});
+
+/* ─── DATE UTILS ─── */
+function parseDateStr(s){if(!s)return null;const p=s.split('-');if(p.length<3)return null;return new Date(+p[0],+p[1]-1,+p[2]);}
+function dayDiff(d){if(!d)return null;const now=new Date();now.setHours(0,0,0,0);return Math.round((d-now)/(1000*60*60*24));}
+function fmtDate(d){if(!d)return '';return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function daysUntil(dateStr){const d=parseDateStr(dateStr);return d?dayDiff(d):null;}
+
+/* ─── READINESS ─── */
+function calcReadiness(){
+  let done=0,total=0,blocking=0;
+  PHASES.forEach(p=>{if(!p.tasks)return;p.tasks.forEach(t=>{const s=STATE[t.id];if(!s||s.status==='na')return;total++;if(s.checked||s.status==='ontrack')done++;if(s.status==='blocked'||s.status==='late')blocking++;});});
+  const pct=total?Math.round(done/total*100):0;
+  let label,cls,desc;
+  if(pct<40){label='Not ready';cls='rb-weak';desc='Critical preparation work still outstanding. Do not proceed to auction without resolving blockers.';}
+  else if(pct<70){label='Building';cls='rb-building';desc='Meaningful progress, but several key areas remain incomplete. Focus on blockers.';}
+  else if(pct<90){label='Nearly ready';cls='rb-ready';desc='Strong foundation in place. Resolve remaining items before confirming auction date.';}
+  else{label='Ready to launch';cls='rb-green';desc='All key preparation complete. You are in the best possible position to run this auction.';}
+  if(blocking>0)desc+=' ⚠ '+blocking+' blocker'+(blocking>1?'s':'')+' require immediate attention.';
+  return{pct,label,cls,desc,done,total};
+}
+
+/* ─── BUILD READINESS BAR ─── */
+function buildReadinessBar(){
+  const r=calcReadiness();
+  const bar=document.createElement('div');bar.className='readiness-bar '+r.cls;bar.id='readiness-bar';
+  bar.innerHTML=`
+    <div class="rb-label-wrap">
+      <div class="rb-tag">Launch Readiness</div>
+      <div class="rb-value">${r.pct}%</div>
+    </div>
+    <div class="rb-track"><div class="rb-fill" style="width:${r.pct}%"></div></div>
+    <div class="rb-desc">${r.desc}</div>
+    <div style="font-size:11px;color:rgba(255,255,255,.45);white-space:nowrap">${r.done} / ${r.total} tasks done</div>`;
+  return bar;
+}
+function updateReadinessBar(){
+  const r=calcReadiness();
+  const bar=document.getElementById('readiness-bar');if(!bar)return;
+  bar.className='readiness-bar '+r.cls;
+  bar.querySelector('.rb-value').textContent=r.pct+'%';
+  bar.querySelector('.rb-fill').style.width=r.pct+'%';
+  bar.querySelector('.rb-desc').textContent=r.desc;
+  bar.lastElementChild.textContent=r.done+' / '+r.total+' tasks done';
+}
+
+/* ─── COUNTDOWN ─── */
+function buildCountdown(){
+  const strip=document.createElement('div');strip.className='countdown-strip';strip.id='countdown-strip';
+  updateCountdown(strip);
+  return strip;
+}
+function updateCountdown(el){
+  el=el||document.getElementById('countdown-strip');if(!el)return;
+  el.innerHTML='';
+  const items=[
+    {label:'Days to auction',date:deal.date,sub:'Auction date'},
+    {label:'Campaign days live',date:deal.campaignStart,sub:'Since campaign start',invert:true}
+  ];
+  items.forEach(item=>{
+    const d=daysUntil(item.date);
+    const card=document.createElement('div');card.className='cd-card';
+    let num=d===null?'—':(item.invert?Math.abs(d):d);
+    let cls='';
+    if(d!==null&&!item.invert){if(d<=7)cls='urgent';else if(d<=21)cls='warning';else cls='ok';}
+    const parsedDate=item.date?parseDateStr(item.date):null;
+    card.innerHTML=`<div class="cd-num ${cls}">${num}</div><div class="cd-lbl">${item.label}</div><div class="cd-sub">${parsedDate?fmtDate(parsedDate):item.sub}</div>`;
+    el.appendChild(card);
+  });
+}
+
+/* ─── GO/NO-GO GATE ─── */
+function buildGNGGate(){
+  const wrap=document.createElement('div');wrap.id='gng-gate';
+  renderGNG(wrap);
+  return wrap;
+}
+function renderGNG(wrap){
+  wrap=wrap||document.getElementById('gng-gate');if(!wrap)return;
+  wrap.innerHTML='';
+  const dec=GNG.decision;
+  const cls=dec==='go'?'gng-go':dec==='nogo'?'gng-nogo':'gng-pending';
+  const gate=document.createElement('div');gate.className='gng-gate '+cls;
+
+  // Header
+  const hdr=document.createElement('div');hdr.className='gng-header';
+  const title=document.createElement('div');title.className='gng-title';
+  title.textContent=dec==='go'?'Go — Auction confirmed':dec==='nogo'?'No-Go — Auction not proceeding':'Go / No-Go — Auction Launch Decision';
+  hdr.appendChild(title);gate.appendChild(hdr);
+
+  // Criteria
+  const r=calcReadiness();
+  const crit=document.createElement('div');crit.className='gng-criteria';
+
+  function critCard(icon,label,val,inputKey,placeholder){
+    const c=document.createElement('div');c.className='gng-crit';
+    c.innerHTML=`<div class="gng-crit-body"><div class="gng-crit-label">${label}</div></div>`;
+    const body=c.querySelector('.gng-crit-body');
+    if(dec==='pending'){
+      const inp=document.createElement('input');inp.className='gng-crit-inp';inp.type='text';inp.placeholder=placeholder||'';inp.value=GNG[inputKey]||'';
+      inp.addEventListener('change',()=>{GNG[inputKey]=inp.value;save();});
+      body.appendChild(inp);
+    } else {
+      const v=document.createElement('div');v.className='gng-crit-val';v.textContent=val||'—';body.appendChild(v);
+    }
+    return c;
   }
 
-  function renderProgress() {
-    for (let i = 0; i < TOTAL_SECTIONS; i++) {
-      const el = document.getElementById('prog' + i);
-      if (!el) continue;
-      el.innerHTML = '';
-      for (let j = 0; j < TOTAL_SECTIONS; j++) {
-        const dot = document.createElement('div');
-        dot.className = 'progress-step' + (j < i ? ' done' : j === i ? ' current' : '');
-        el.appendChild(dot);
-      }
-      const label = document.createElement('span');
-      label.className = 'progress-label';
-      label.textContent = (i + 1) + ' / ' + TOTAL_SECTIONS;
-      el.appendChild(label);
-    }
+  crit.appendChild(critCard('','Preparation readiness',r.pct+'% ('+r.done+'/'+r.total+' tasks)','',''));
+  gate.appendChild(crit);
+
+  // Decision row
+  const decRow=document.createElement('div');decRow.className='gng-decision-row';
+  if(dec==='pending'){
+    const btnGo=document.createElement('button');btnGo.className='gng-btn gng-btn-go';btnGo.textContent='Confirm Go';
+    btnGo.addEventListener('click',()=>{takeSnapshot('Go/No-Go: GO');GNG.decision='go';renderGNG();save();});
+    const btnNogo=document.createElement('button');btnNogo.className='gng-btn gng-btn-nogo';btnNogo.textContent='No-Go';
+    btnNogo.addEventListener('click',()=>{takeSnapshot('Go/No-Go: NO-GO');GNG.decision='nogo';renderGNG();save();});
+    decRow.appendChild(btnGo);decRow.appendChild(btnNogo);
+  } else {
+    const lbl=document.createElement('div');lbl.className='gng-decision-label';
+    lbl.textContent=dec==='go'?'Auction confirmed — proceed to bidder registration and auction day.':'Auction not proceeding. Issue marketing fee invoice and close file.';
+    const reset=document.createElement('button');reset.className='gng-btn-reset';reset.textContent='Reset decision';
+    reset.addEventListener('click',()=>{takeSnapshot('Go/No-Go: reset');GNG.decision='pending';renderGNG();save();});
+    decRow.appendChild(lbl);decRow.appendChild(reset);
   }
+  gate.appendChild(decRow);
 
-  renderProgress();
+  // Notes
+  const notesWrap=document.createElement('div');notesWrap.className='gng-notes-wrap';
+  notesWrap.innerHTML='<label>Decision notes / vendor comments</label>';
+  const ta=document.createElement('textarea');ta.placeholder='Record the rationale, vendor feedback, or any conditions attached to the decision…';ta.value=GNG.notes||'';
+  ta.addEventListener('change',()=>{GNG.notes=ta.value;save();});
+  notesWrap.appendChild(ta);gate.appendChild(notesWrap);
 
-  // PROFILES
-  const profiles = [
-    {
-      range: [10, 17],
-      title: "Le Décrypteur",
-      desc: "Votre influence passe par la clarté et la pédagogie. Vous avez une capacité rare à rendre les sujets complexes accessibles au plus grand nombre, sans les trahir. Votre audience vous suit pour comprendre, pas pour vous admirer. C'est une forme d'influence durable — difficile à construire, difficile à détruire.",
-      themes: ["Politique", "Économie", "Science", "Société", "Éducation"],
-      ref: "Références françaises : HugoDécrypte, Heu?reka, Nota Bene. Leur force : la confiance bâtie sur le long terme, question par question."
-    },
-    {
-      range: [18, 25],
-      title: "L'Insider authentique",
-      desc: "Votre influence vient de votre capacité à partager votre vécu avec une honnêteté désarmante. Les gens vous suivent parce qu'ils se reconnaissent en vous. Votre vulnérabilité n'est pas une faiblesse — c'est votre différentiel dans un monde où tout le monde veut paraître parfait.",
-      themes: ["Lifestyle", "Entrepreneuriat", "Développement personnel", "Santé mentale", "Parentalité"],
-      ref: "Références françaises : Léna Situations, Swan Beauty, certains créateurs entrepreneuriat. Leur force : une communauté soudée qui se sent vraiment comprise."
-    },
-    {
-      range: [26, 33],
-      title: "Le Visionnaire provocateur",
-      desc: "Vous influencez en bousculant. Vos prises de position tranchées créent des camps — et c'est exactement l'effet recherché. Vous préférez diviser sur des idées fortes plutôt que fédérer sur du vide. Votre risque : confondre notoriété et crédibilité, et perdre la substance au profit du bruit.",
-      themes: ["Business", "Politique", "Tech", "Disruption", "Futur du travail"],
-      ref: "Références : certains créateurs tech, entrepreneurs médiatisés. Leur force : l'agenda-setting — ils imposent les sujets du débat avant tout le monde."
-    },
-    {
-      range: [34, 40],
-      title: "Le Bâtisseur discret",
-      desc: "Votre influence est réelle mais silencieuse. Vous n'avez pas besoin de présence en ligne — ce sont vos créations, vos décisions, vos structures qui parlent à votre place. Votre risque dans le monde actuel : être sous-estimé faute de visibilité, dans des environnements où l'algorithme récompense la présence.",
-      themes: ["Investissement", "Éducation", "Innovation systémique", "Architecture organisationnelle"],
-      ref: "Références : Xavier Niel, Satoshi Nakamoto — hier votre cas d'étude. Leur force : une influence qui dure, indépendante des plateformes et des algorithmes."
-    }
-  ];
+  wrap.appendChild(gate);
+}
 
-  const dilemmeProfiles = [
-    {
-      range: [5, 6],
-      title: "L'influenceur assumé",
-      desc: "Vous croyez naturellement que visibilité et leadership vont de pair. Pour vous, construire une présence en ligne est un acte de leadership en soi — pas un à-côté.",
-      ref: "Question à garder : est-ce que cette visibilité vous appartient vraiment, ou dépend-elle d'une plateforme qui peut changer ses règles demain ?"
-    },
-    {
-      range: [7, 8],
-      title: "Le pragmatique",
-      desc: "Vous naviguez entre les deux mondes avec lucidité. Vous voyez la valeur de l'influence sans vous y dissoudre. Une posture équilibrée — et souvent la plus efficace sur le long terme.",
-      ref: "Votre défi : savoir quand activer l'un ou l'autre levier selon le contexte et l'enjeu."
-    },
-    {
-      range: [9, 10],
-      title: "Le sceptique de la performance",
-      desc: "Vous résistez à l'idée que la visibilité crée de la légitimité. Pour vous, les actes priment toujours sur les posts. Une conviction solide — mais qui peut vous rendre invisible dans des environnements où la présence compte.",
-      ref: "Question à garder : comment construire de l'influence quand on refuse de jouer le jeu de la visibilité ?"
-    }
-  ];
+/* ─── DEAL HEADER ─── */
+function buildDealHeader(){
+  const d=document.createElement('div');d.className='deal-hdr';d.id='deal-hdr';
+  updateDealHeader(d);
+  return d;
+}
+function updateDealHeader(el){
+  el=el||document.getElementById('deal-hdr');if(!el)return;
+  el.innerHTML=`
+    <div class="dh-top">
+      <div class="dh-title">${deal.prop||'Untitled deal'}</div>
+      <button class="dh-edit" onclick="openSetup()">Edit</button>
+    </div>
+    <div class="dh-meta">
+      ${deal.price?`<div class="dh-mi"><label>Listing price</label><span>€${deal.price}</span></div>`:''}
+      ${deal.agent?`<div class="dh-mi"><label>Listing agent</label><span>${deal.agent}</span></div>`:''}
+      ${deal.location?`<div class="dh-mi"><label>Location</label><span>${deal.location}</span></div>`:''}
+      ${deal.date?`<div class="dh-mi"><label>Auction date</label><span>${(parseDateStr(deal.date)?fmtDate(parseDateStr(deal.date)):deal.date)}</span></div>`:''}
+      ${deal.format?`<div class="dh-mi"><label>Format</label><span>${deal.format}</span></div>`:''}
+    </div>`;
+}
 
-  function showProfile() {
-    const score = parseInt(document.getElementById('score-input').value);
-    const box = document.getElementById('result-box');
-    if (!score || score < 10 || score > 40) { alert('Entrez un score entre 10 et 40.'); return; }
-    const profile = profiles.find(p => score >= p.range[0] && score <= p.range[1]);
-    if (!profile) return;
-    document.getElementById('result-title').textContent = profile.title;
-    document.getElementById('result-desc').textContent = profile.desc;
-    document.getElementById('result-ref').textContent = profile.ref;
-    const themesEl = document.getElementById('result-themes');
-    themesEl.innerHTML = '';
-    profile.themes.forEach(t => {
-      const span = document.createElement('span');
-      span.className = 'theme-tag';
-      span.textContent = t;
-      themesEl.appendChild(span);
+/* ─── PROGRESS SUMMARY ─── */
+function buildProgSummary(){
+  const el=document.createElement('div');el.className='prog-summary';el.id='prog-summary';
+  updateProgSummary(el);
+  return el;
+}
+function updateProgSummary(el){
+  el=el||document.getElementById('prog-summary');if(!el)return;
+  el.innerHTML='<div class="ps-title">Phase progress</div><div class="ps-phases" id="ps-phases-inner"></div>';
+  const inner=el.querySelector('#ps-phases-inner');
+  PHASES.forEach(p=>{
+    if(!p.tasks)return;
+    let done=0,tot=0;
+    p.tasks.forEach(t=>{const s=STATE[t.id];if(!s||s.status==='na')return;tot++;if(s.checked||s.status==='ontrack')done++;});
+    const pct=tot?Math.round(done/tot*100):0;
+    const ph=document.createElement('div');ph.className='ps-phase';
+    ph.innerHTML=`<div class="ps-phase-name" title="${p.label}">${p.label}</div><div class="ps-track"><div class="ps-fill" style="width:${pct}%;background:${p.color}"></div></div><div class="ps-pct">${done}/${tot}</div>`;
+    inner.appendChild(ph);
+  });
+}
+
+/* ─── TASK ROW ─── */
+function buildTask(t,phId){
+  const s=STATE[t.id];
+  const row=document.createElement('div');row.className='task-row '+ROW_CLASS[s.status];row.id='row-'+t.id;row.dataset.owner=s.owner;
+  const cb=document.createElement('input');cb.type='checkbox';cb.className='tcb';cb.checked=s.checked;
+  cb.addEventListener('change',()=>{
+    takeSnapshot(cb.checked?'Ticked: '+t.label:'Unticked: '+t.label);
+    s.checked=cb.checked;if(cb.checked)s.status='ontrack';
+    row.className='task-row '+ROW_CLASS[s.status];
+    lbl.className='t-lbl'+(s.checked?' done':'');
+    rPill(pill,s.status);upAll();save();
+  });
+  const main=document.createElement('div');main.className='t-main';
+  const lbl=document.createElement('span');lbl.className='t-lbl'+(s.checked?' done':'');lbl.textContent=t.label;
+  main.appendChild(lbl);
+
+  // Next action
+  const naWrap=document.createElement('div');naWrap.className='next-action-wrap'+(s.nextAction||s.nextDate?' pinned':'');
+  const naLbl=document.createElement('span');naLbl.className='na-lbl';naLbl.textContent='→';
+  const naInp=document.createElement('input');naInp.className='na-inp';naInp.type='text';naInp.placeholder='Next action…';naInp.value=s.nextAction||'';
+  const naDate=document.createElement('input');naDate.className='na-date';naDate.type='date';naDate.value=s.nextDate||'';
+  const naCd=document.createElement('span');naCd.className='na-cd';
+  function refreshNaCd(){if(!naDate.value){naCd.textContent='';naCd.className='na-cd';return;}if(s.checked||s.status==='ontrack'){naCd.textContent='';naCd.className='na-cd';return;}const d=dayDiff(parseDateStr(naDate.value));if(d<0){naCd.className='na-cd na-late';naCd.textContent='LATE ('+Math.abs(d)+'d)';}else if(d<=3){naCd.className='na-cd na-soon';naCd.textContent='in '+d+'d';}else{naCd.className='na-cd na-ok';naCd.textContent='in '+d+'d';}}
+  naInp.addEventListener('change',()=>{s.nextAction=naInp.value;naWrap.className='next-action-wrap'+(s.nextAction||s.nextDate?' pinned':'');save();});
+  naDate.addEventListener('change',()=>{s.nextDate=naDate.value;refreshNaCd();naWrap.className='next-action-wrap'+(s.nextAction||s.nextDate?' pinned':'');save();});
+  row.addEventListener('mouseenter',()=>{naWrap.style.display='flex';});
+  row.addEventListener('mouseleave',()=>{if(!s.nextAction&&!s.nextDate)naWrap.style.display='';});
+  refreshNaCd();
+  naWrap.appendChild(naLbl);naWrap.appendChild(naInp);naWrap.appendChild(naDate);naWrap.appendChild(naCd);
+  main.appendChild(naWrap);
+
+  // Fields
+  if(t.fields&&t.fields.length){
+    const tf=document.createElement('div');tf.className='t-fields';
+    t.fields.forEach(f=>{
+      const w=document.createElement('div');w.className='tf';
+      const lab=document.createElement('label');lab.textContent=f.l;
+      const inp=document.createElement('input');inp.type=f.t||'text';if(f.p)inp.placeholder=f.p;if(f.w)inp.classList.add('w');
+      inp.value=s.data[f.k]||'';inp.addEventListener('change',()=>{s.data[f.k]=inp.value;save();});
+      w.appendChild(lab);w.appendChild(inp);tf.appendChild(w);
     });
-    box.classList.add('visible');
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    main.appendChild(tf);
   }
 
-  function showDilemmeResult() {
-    const score = parseInt(document.getElementById('dilemme-input').value);
-    const box = document.getElementById('dilemme-result-box');
-    if (!score || score < 5 || score > 10) { alert('Entrez un score entre 5 et 10.'); return; }
-    const profile = dilemmeProfiles.find(p => score >= p.range[0] && score <= p.range[1]);
-    if (!profile) return;
-    document.getElementById('dilemme-result-title').textContent = profile.title;
-    document.getElementById('dilemme-result-desc').textContent = profile.desc;
-    document.getElementById('dilemme-result-ref').textContent = profile.ref;
-    box.classList.add('visible');
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
+  // Docs
+  const docsRow=document.createElement('div');docsRow.className='docs-row';
+  const dTgl=document.createElement('button');dTgl.className='tgl';dTgl.textContent='+ attach link';
+  const dForm=document.createElement('div');dForm.className='doc-form';
+  const ni=document.createElement('input');ni.className='dn';ni.placeholder='Label';
+  const ui=document.createElement('input');ui.className='du';ui.placeholder='https://…';
+  const dsb=document.createElement('button');dsb.className='xbtn';dsb.textContent='Add';
+  dsb.addEventListener('click',()=>{const n=ni.value.trim(),u=ui.value.trim();if(!n||!u)return;s.docs.push({name:n,url:u});ni.value='';ui.value='';dForm.style.display='none';dTgl.textContent='+ attach link';rDocs();save();});
+  dForm.appendChild(ni);dForm.appendChild(ui);dForm.appendChild(dsb);
+  dTgl.addEventListener('click',()=>{const o=dForm.style.display==='none';dForm.style.display=o?'flex':'none';dTgl.textContent=o?'− cancel':'+ attach link';});
+  function rDocs(){docsRow.innerHTML='';s.docs.forEach((d,i)=>{const c=document.createElement('a');c.className='doc-chip';c.href=d.url;c.target='_blank';c.rel='noopener';c.textContent=d.name;const r=document.createElement('button');r.className='doc-rm';r.textContent='×';r.addEventListener('click',e=>{e.preventDefault();s.docs.splice(i,1);rDocs();save();});c.appendChild(r);docsRow.appendChild(c);});docsRow.appendChild(dTgl);}
+  rDocs();main.appendChild(docsRow);main.appendChild(dForm);
+
+  // Note
+  const nt=document.createElement('button');nt.className='tgl';nt.textContent=s.notes?'− note':'+ note';
+  const na=document.createElement('textarea');na.className='note-ta';na.placeholder='Note…';na.style.display=s.notes?'block':'none';na.value=s.notes||'';
+  na.addEventListener('change',()=>{s.notes=na.value;save();});
+  nt.addEventListener('click',()=>{const o=na.style.display==='none';na.style.display=o?'block':'none';nt.textContent=o?'− note':'+ note';});
+  main.appendChild(nt);main.appendChild(na);
+
+  // Right
+  const right=document.createElement('div');right.className='t-right';
+  const own=document.createElement('select');own.className='own-sel';own.style.color=OC[s.owner]||'#888';
+  OWNERS.forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;if(o===s.owner)op.selected=true;own.appendChild(op);});
+  own.addEventListener('change',()=>{takeSnapshot('Owner: '+t.label);s.owner=own.value;own.style.color=OC[s.owner]||'#888';row.dataset.owner=s.owner;upAll();save();});
+  const pill=document.createElement('div');pill.className='spill';
+  function rPill(el,st){el.className='spill '+(STATUS_CLASS[st]||'sp-pending');el.textContent=STATUS_LABEL[st]||'Pending';}
+  rPill(pill,s.status);
+  pill.addEventListener('click',()=>{
+    takeSnapshot('Status: '+t.label);
+    const i=STATUS_CYCLE.indexOf(STATE[t.id].status);
+    STATE[t.id].status=STATUS_CYCLE[(i+1)%STATUS_CYCLE.length];
+    STATE[t.id].checked=STATE[t.id].status==='ontrack';
+    cb.checked=STATE[t.id].checked;
+    lbl.className='t-lbl'+(STATE[t.id].checked?' done':'');
+    row.className='task-row '+ROW_CLASS[STATE[t.id].status];
+    rPill(pill,STATE[t.id].status);upAll();save();
+  });
+  if(t._custom){const rm=document.createElement('button');rm.className='rm-t';rm.textContent='remove';rm.addEventListener('click',()=>{takeSnapshot('Deleted: '+t.label);delete STATE[t.id];row.remove();upAll();save();});right.appendChild(rm);}
+  right.appendChild(own);right.appendChild(pill);
+  row.appendChild(cb);row.appendChild(main);row.appendChild(right);
+  return row;
+}
+
+function buildAddStrip(bodyEl,phId){
+  const strip=document.createElement('div');strip.className='add-strip';
+  const inp=document.createElement('input');inp.placeholder='Add a task…';
+  const sel=document.createElement('select');OWNERS.forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;sel.appendChild(op);});
+  const btn=document.createElement('button');btn.textContent='+ Add task';
+  btn.addEventListener('click',()=>{
+    const label=inp.value.trim();if(!label)return;
+    takeSnapshot('Added: '+label);
+    const id='c_'+(++tctr);
+    STATE[id]={checked:false,status:'pending',owner:sel.value,notes:'',data:{},docs:[],nextAction:'',nextDate:''};
+    const t={id,label,owner:sel.value,status:'pending',fields:[],_custom:true};
+    bodyEl.insertBefore(buildTask(t,phId),strip);inp.value='';upAll();save();
+  });
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')btn.click();});
+  strip.appendChild(inp);strip.appendChild(sel);strip.appendChild(btn);
+  return strip;
+}
+
+/* ─── PHASE CARD ─── */
+function buildPhase(p){
+  const card=document.createElement('div');card.className='phase-card';card.id='phase-'+p.id;
+  const hdr=document.createElement('div');hdr.className='phase-hdr';
+  const dot=document.createElement('div');dot.className='ph-dot';dot.style.background=p.color;
+  const title=document.createElement('div');title.className='ph-title';title.textContent=p.label;
+  const stats=document.createElement('div');stats.className='ph-stats';
+  const prog=document.createElement('span');prog.className='ph-prog';prog.id='ph-prog-'+p.id;
+  const chev=document.createElement('span');chev.className='ph-chev';chev.textContent='▼';
+  stats.appendChild(prog);stats.appendChild(chev);
+  hdr.appendChild(dot);hdr.appendChild(title);hdr.appendChild(stats);
+  const body=document.createElement('div');body.className='phase-body';body.id='ph-body-'+p.id;
+  if(p.tasks){p.tasks.forEach(t=>body.appendChild(buildTask(t,p.id)));body.appendChild(buildAddStrip(body,p.id));}
+  hdr.addEventListener('click',()=>{const o=body.classList.toggle('open');chev.className='ph-chev'+(o?' open':'');});
+  card.appendChild(hdr);card.appendChild(body);
+  updatePhaseProg(p.id);
+  return card;
+}
+
+function updatePhaseProg(phId){
+  const p=PHASES.find(x=>x.id===phId);if(!p||!p.tasks)return;
+  let done=0,tot=0,block=0;
+  p.tasks.forEach(t=>{const s=STATE[t.id];if(!s||s.status==='na')return;tot++;if(s.checked||s.status==='ontrack')done++;if(s.status==='blocked'||s.status==='late')block++;});
+  const el=document.getElementById('ph-prog-'+phId);if(!el)return;
+  el.textContent=done+'/'+tot+(block?' · ⚠ '+block:'');
+  el.className='ph-prog'+(done===tot&&tot>0?' all-done':'');
+}
+
+/* ─── FILTER ─── */
+let filterOwner='all',filterStatus='all';
+function buildFilterBar(){
+  const bar=document.createElement('div');bar.className='filter-bar';
+  bar.innerHTML='<span class="fb-label">Filter:</span>';
+  const ownerBtns=[['all','All'],...OWNERS.filter(o=>o!=='—').map(o=>[o,o])];
+  ownerBtns.forEach(([val,lbl])=>{
+    const b=document.createElement('button');b.className='fb-btn'+(filterOwner===val?' on':'');b.textContent=lbl;b.dataset.owner=val;
+    b.addEventListener('click',()=>{filterOwner=val;applyFilters();updateFilterBar();});
+    bar.appendChild(b);
+  });
+  const sep=document.createElement('div');sep.className='fb-sep';bar.appendChild(sep);
+  [['all','All statuses'],['blocked','Blocked'],['late','LATE'],['pending','Pending']].forEach(([val,lbl])=>{
+    const b=document.createElement('button');b.className='fb-btn'+(filterStatus===val?' on':'');b.textContent=lbl;b.dataset.status=val;
+    b.addEventListener('click',()=>{filterStatus=val;applyFilters();updateFilterBar();});
+    bar.appendChild(b);
+  });
+  return bar;
+}
+function updateFilterBar(){
+  const bar=document.querySelector('.filter-bar');if(!bar)return;
+  bar.querySelectorAll('.fb-btn[data-owner]').forEach(b=>{
+    b.className='fb-btn'+(b.dataset.owner===filterOwner?' on':'');
+  });
+  bar.querySelectorAll('.fb-btn[data-status]').forEach(b=>{
+    b.className='fb-btn'+(b.dataset.status===filterStatus?' on':'');
+  });
+}
+function applyFilters(){
+  document.querySelectorAll('.task-row').forEach(row=>{
+    const owner=row.dataset.owner;
+    const id=row.id.replace('row-','');
+    const s=STATE[id];if(!s)return;
+    const ownerOk=filterOwner==='all'||owner===filterOwner;
+    const statusOk=filterStatus==='all'||s.status===filterStatus;
+    row.style.display=(ownerOk&&statusOk)?'':'none';
+  });
+}
+
+/* ─── GLOBAL UPDATE ─── */
+function upAll(){
+  PHASES.forEach(p=>updatePhaseProg(p.id));
+  updateReadinessBar();
+  updateProgSummary();
+  updateCountdown();
+  applyFilters();
+  document.getElementById('tb-deal-name').textContent=deal.prop||'Untitled deal';
+}
+
+/* ─── RENDER ALL ─── */
+function renderAll(){
+  const main=document.getElementById('main-content');main.innerHTML='';
+  main.appendChild(buildReadinessBar());
+  main.appendChild(buildCountdown());
+  main.appendChild(buildDealHeader());
+  main.appendChild(buildProgSummary());
+  main.appendChild(buildFilterBar());
+  PHASES.forEach(p=>main.appendChild(buildPhase(p)));
+  main.appendChild(buildGNGGate());
+  document.getElementById('tb-deal-name').textContent=deal.prop||'Untitled deal';
+  applyFilters();
+}
+
+/* ─── SETUP ─── */
+function openSetup(){
+  document.getElementById('s-prop').value=deal.prop||'';
+  document.getElementById('s-price').value=deal.price||'';
+  document.getElementById('s-agent').value=deal.agent||'';
+  document.getElementById('s-location').value=deal.location||'';
+  document.getElementById('s-date').value=deal.date||'';
+  document.getElementById('s-format').value=deal.format||'Online — PrimeAuctions platform';
+  document.getElementById('s-campaign-start').value=deal.campaignStart||'';
+  document.getElementById('s-lead').value=deal.lead||'';
+  document.getElementById('s-mktg').value=deal.mktg||'';
+  document.getElementById('setup-overlay').classList.remove('hidden');
+}
+function closeSetup(){document.getElementById('setup-overlay').classList.add('hidden');}
+function saveSetup(){
+  deal.prop=document.getElementById('s-prop').value;
+  deal.price=document.getElementById('s-price').value;
+  deal.agent=document.getElementById('s-agent').value;
+  deal.location=document.getElementById('s-location').value;
+  deal.date=document.getElementById('s-date').value;
+  deal.format=document.getElementById('s-format').value;
+  deal.campaignStart=document.getElementById('s-campaign-start').value;
+  deal.lead=document.getElementById('s-lead').value;
+  deal.mktg=document.getElementById('s-mktg').value;
+  updateDealHeader();updateCountdown();upAll();save();closeSetup();
+}
+document.getElementById('setup-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('setup-overlay'))closeSetup();});
+
+/* ─── PERSIST ─── */
+const STORAGE_KEY='pa_launch_readiness_v1';
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({deal,STATE,GNG,tctr,version:1,savedAt:new Date().toISOString()}));}catch(e){}}
+function load(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return false;
+    const d=JSON.parse(raw);
+    if(d.deal)Object.assign(deal,d.deal);
+    if(d.STATE)Object.assign(STATE,d.STATE);
+    if(d.GNG)Object.assign(GNG,d.GNG);
+    if(d.tctr)tctr=d.tctr;
+    return true;
+  }catch(e){return false;}
+}
+
+/* ─── EXPORT / IMPORT ─── */
+function saveJSON(){
+  const data={deal,STATE,GNG,tctr,version:1,savedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  const name=(deal.prop||'deal').replace(/[^a-z0-9]/gi,'_').toLowerCase();
+  a.download='pa_launch_readiness_'+name+'.json';a.click();
+}
+function importJSON(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(d.deal)Object.assign(deal,d.deal);
+      if(d.STATE)Object.assign(STATE,d.STATE);
+      if(d.GNG)Object.assign(GNG,d.GNG);
+      if(d.tctr)tctr=d.tctr;
+      PHASES.forEach(p=>{if(p.tasks)initState(p.tasks);});
+      renderAll();save();
+    }catch(err){alert('Invalid file.');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+/* ─── BOOT ─── */
+const loaded=load();
+PHASES.forEach(p=>{if(p.tasks)initState(p.tasks);});
+renderAll();
+if(!loaded)openSetup();
 </script>
 </body>
 </html>
